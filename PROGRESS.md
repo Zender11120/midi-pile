@@ -29,7 +29,10 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
   puis choix des planques).
 - ✅ 1.5 Chasseur de primes (contrat secret, prime payée même au Chasseur éliminé, capture à Midi,
   plusieurs Chasseurs départagés ; cible du Chasseur ivre gardée secrète).
-- ⏳ 1.6 Poseur de dynamite et Pisteur (explosion, désamorçage, pioche vide, carte retirée).
+- ✅ 1.6 Poseur de dynamite et Pisteur : explosion au tour suivant du poseur, victimes dans l'ordre
+  du tour, protégés épargnés, Magot défaussé = éliminé, carte retirée face cachée puis « garde sa
+  carte », Midi avant / après l'explosion, dynamite d'un poseur éliminé retirée ; Pisteur « regarder »
+  (2 joueurs, ou 1) et « inspecter » (désamorçage, sans rien révéler d'autre).
 - ⏳ 1.7 Barman (ivresse, cible au hasard).
 - ⏳ 1.8 Duelliste (score, annonce, faux départ, blessure / élimination, médiane, délai dépassé).
 - ⏳ 1.9 `viewFor` + tests de non-fuite ; tests d'invariants sur des milliers de parties aléatoires
@@ -78,3 +81,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 | 2026-12-04 | 0 | ✅ | ✅ 10/10 | ✅ | sonde de pureté du moteur OK |
 | 2026-12-04 | 1.1-1.3 | ✅ | ✅ 58/58 | — | contre-épreuve : 2 règles cassées volontairement → tests en échec, puis rétablies |
 | 2026-12-04 | 1.4-1.5 | ✅ | ✅ 78/78 | — | contre-épreuve : Magot lourd et capture cassés → détectés |
+| 2026-12-04 | 1.6 | ✅ | ✅ 96/96 | — | contre-épreuve : immunité des protégés et désamorçage cassés → détectés |
