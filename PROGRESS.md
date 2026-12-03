@@ -25,8 +25,10 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
   dernier survivant, départages, pépites, fin de partie, `applyAction` pur (copie) et
   `applyActionInPlace` (simulation).
 - ✅ 1.3 Hors-la-loi, Magot, Croque-mort, Tricheur.
-- ⏳ 1.4 Pistolero (bonne / mauvaise carte, Magot lourd).
-- ⏳ 1.5 Chasseur de primes (contrat, prime, capture).
+- ✅ 1.4 Pistolero (bonne / mauvaise carte, Magot lourd, tir en deux temps : nombre de tirs privé
+  puis choix des planques).
+- ✅ 1.5 Chasseur de primes (contrat secret, prime payée même au Chasseur éliminé, capture à Midi,
+  plusieurs Chasseurs départagés ; cible du Chasseur ivre gardée secrète).
 - ⏳ 1.6 Poseur de dynamite et Pisteur (explosion, désamorçage, pioche vide, carte retirée).
 - ⏳ 1.7 Barman (ivresse, cible au hasard).
 - ⏳ 1.8 Duelliste (score, annonce, faux départ, blessure / élimination, médiane, délai dépassé).
@@ -75,3 +77,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 |---|---|---|---|---|---|
 | 2026-12-04 | 0 | ✅ | ✅ 10/10 | ✅ | sonde de pureté du moteur OK |
 | 2026-12-04 | 1.1-1.3 | ✅ | ✅ 58/58 | — | contre-épreuve : 2 règles cassées volontairement → tests en échec, puis rétablies |
+| 2026-12-04 | 1.4-1.5 | ✅ | ✅ 78/78 | — | contre-épreuve : Magot lourd et capture cassés → détectés |

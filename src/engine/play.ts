@@ -133,7 +133,8 @@ export function handlePlay(ctx: Ctx, action: PlayAction): void {
       card === CARD.tracker
         ? sampleDistinct(ctx.s.rng, candidates, trackerLookCount(candidates.length))
         : [pickOne(ctx.s.rng, candidates)];
-    emit(ctx, { type: 'drunkAim', seat, targets: [...targets] });
+    // La cible du Chasseur reste secrète, même tirée au hasard.
+    emit(ctx, { type: 'drunkAim', seat, targets: [...targets] }, card === CARD.bountyHunter ? [seat] : undefined);
     if (needsGuess(card)) {
       ctx.s.step = { kind: 'guess', seat, card, target: at(targets, 0) };
       return;

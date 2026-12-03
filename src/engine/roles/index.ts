@@ -1,6 +1,8 @@
 import type { Card } from '../cards.ts';
 import { RuleError } from '../errors.ts';
+import { bountyHunter } from './bountyHunter.ts';
 import { cheater } from './cheater.ts';
+import { gunslinger } from './gunslinger.ts';
 import type { RoleHandler } from './handler.ts';
 import { loot } from './loot.ts';
 import { outlaw } from './outlaw.ts';
@@ -21,8 +23,8 @@ function pending(params: RoleHandler['params']): RoleHandler {
 
 export const HANDLERS: Readonly<Record<Card, RoleHandler>> = {
   0: outlaw,
-  1: pending(['target', 'guess']),
-  2: pending(['target']),
+  1: gunslinger,
+  2: bountyHunter,
   3: pending(['cells']),
   4: pending(['mode', 'targets', 'cells']),
   5: pending(['cells']),

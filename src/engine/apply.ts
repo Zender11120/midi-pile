@@ -2,6 +2,7 @@
 import { createCtx } from './context.ts';
 import { RuleError } from './errors.ts';
 import { handleGuess, handlePlay } from './play.ts';
+import { handleShoot } from './roles/gunslinger.ts';
 import { startRound } from './setup.ts';
 import { handleHide } from './turn.ts';
 import type { Action, GameEvent, GameState } from './types.ts';
@@ -30,6 +31,8 @@ export function applyActionInPlace(state: GameState, action: Action): GameEvent[
       handleGuess(ctx, action.seat, action.guess);
       break;
     case 'shoot':
+      handleShoot(ctx, action.seat, action.cells);
+      break;
     case 'react':
       throw new RuleError('not-implemented', 'Ce rôle n’est pas encore disponible.');
     case 'hide':
