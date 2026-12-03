@@ -1,5 +1,6 @@
 import type { Card } from '../cards.ts';
 import { RuleError } from '../errors.ts';
+import { barman } from './barman.ts';
 import { bountyHunter } from './bountyHunter.ts';
 import { cheater } from './cheater.ts';
 import { dynamiter } from './dynamiter.ts';
@@ -29,7 +30,7 @@ export const HANDLERS: Readonly<Record<Card, RoleHandler>> = {
   2: bountyHunter,
   3: dynamiter,
   4: tracker,
-  5: pending(['cells']),
+  5: barman,
   6: undertaker,
   7: pending(['target', 'guess']),
   8: cheater,

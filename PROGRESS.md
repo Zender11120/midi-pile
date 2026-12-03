@@ -33,7 +33,9 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
   du tour, protégés épargnés, Magot défaussé = éliminé, carte retirée face cachée puis « garde sa
   carte », Midi avant / après l'explosion, dynamite d'un poseur éliminé retirée ; Pisteur « regarder »
   (2 joueurs, ou 1) et « inspecter » (désamorçage, sans rien révéler d'autre).
-- ⏳ 1.7 Barman (ivresse, cible au hasard).
+- ✅ 1.7 Barman et ivresse : révélation publique haute / basse, protégés et Barman épargnés, cible
+  tirée parmi les seuls adversaires ciblables (reproductible), ivresse consommée par la prochaine
+  carte ciblée (même sans effet), Pistolero ivre qui nomme la carte après le tirage, Pisteur ivre.
 - ⏳ 1.8 Duelliste (score, annonce, faux départ, blessure / élimination, médiane, délai dépassé).
 - ⏳ 1.9 `viewFor` + tests de non-fuite ; tests d'invariants sur des milliers de parties aléatoires
   (conservation des cartes, déterminisme, aller-retour JSON).
@@ -82,3 +84,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 | 2026-12-04 | 1.1-1.3 | ✅ | ✅ 58/58 | — | contre-épreuve : 2 règles cassées volontairement → tests en échec, puis rétablies |
 | 2026-12-04 | 1.4-1.5 | ✅ | ✅ 78/78 | — | contre-épreuve : Magot lourd et capture cassés → détectés |
 | 2026-12-04 | 1.6 | ✅ | ✅ 96/96 | — | contre-épreuve : immunité des protégés et désamorçage cassés → détectés |
+| 2026-12-04 | 1.7 | ✅ | ✅ 106/106 | — | contre-épreuve : protection contre le Barman et fin d'ivresse cassées → détectées |
