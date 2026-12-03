@@ -36,7 +36,10 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 - ✅ 1.7 Barman et ivresse : révélation publique haute / basse, protégés et Barman épargnés, cible
   tirée parmi les seuls adversaires ciblables (reproductible), ivresse consommée par la prochaine
   carte ciblée (même sans effet), Pistolero ivre qui nomme la carte après le tirage, Pisteur ivre.
-- ⏳ 1.8 Duelliste (score, annonce, faux départ, blessure / élimination, médiane, délai dépassé).
+- ✅ 1.8 Duelliste : duel en attente des deux temps (ordre libre, prêt pour l'asynchrone), score
+  temps − 30 ms × carte gardée − 60 ms si annonce juste, faux départ, double faux départ / égalité,
+  blessure (2-3 j) ou élimination (4-6 j), Magot défaussé, option médiane, délai dépassé = médiane,
+  temps plafonné à 5 s, historique des 20 derniers temps des humains, Duelliste ivre.
 - ⏳ 1.9 `viewFor` + tests de non-fuite ; tests d'invariants sur des milliers de parties aléatoires
   (conservation des cartes, déterminisme, aller-retour JSON).
 
@@ -85,3 +88,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 | 2026-12-04 | 1.4-1.5 | ✅ | ✅ 78/78 | — | contre-épreuve : Magot lourd et capture cassés → détectés |
 | 2026-12-04 | 1.6 | ✅ | ✅ 96/96 | — | contre-épreuve : immunité des protégés et désamorçage cassés → détectés |
 | 2026-12-04 | 1.7 | ✅ | ✅ 106/106 | — | contre-épreuve : protection contre le Barman et fin d'ivresse cassées → détectées |
+| 2026-12-04 | 1.8 | ✅ | ✅ 121/121 | — | contre-épreuve : poids de la carte et bonus d'annonce cassés → détectés |
