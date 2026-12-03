@@ -19,11 +19,12 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 
 ## Étape 1 : moteur de règles
 
-- ⏳ 1.1 Générateur aléatoire à graine (état dans la partie), types de l'état, des actions et des
-  événements, `createGame`.
-- ⏳ 1.2 Mise en place et déroulé du tour : pioche, planques, fins de manche (Midi, dernier
-  survivant), score, fin de partie.
-- ⏳ 1.3 Hors-la-loi, Magot, Croque-mort, Tricheur.
+- ✅ 1.1-1.2 Cœur du moteur (un seul commit, les deux étaient indissociables) : générateur à graine
+  sfc32 (état dans la partie), types JSON de l'état / des actions / des événements, `createGame`,
+  mise en place, déroulé du tour (explosions → fin de protection → pioche → carte → planque), Midi,
+  dernier survivant, départages, pépites, fin de partie, `applyAction` pur (copie) et
+  `applyActionInPlace` (simulation).
+- ✅ 1.3 Hors-la-loi, Magot, Croque-mort, Tricheur.
 - ⏳ 1.4 Pistolero (bonne / mauvaise carte, Magot lourd).
 - ⏳ 1.5 Chasseur de primes (contrat, prime, capture).
 - ⏳ 1.6 Poseur de dynamite et Pisteur (explosion, désamorçage, pioche vide, carte retirée).
@@ -73,3 +74,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 | Date | Étape | Typage | Tests | Build | Remarques |
 |---|---|---|---|---|---|
 | 2026-12-04 | 0 | ✅ | ✅ 10/10 | ✅ | sonde de pureté du moteur OK |
+| 2026-12-04 | 1.1-1.3 | ✅ | ✅ 58/58 | — | contre-épreuve : 2 règles cassées volontairement → tests en échec, puis rétablies |
