@@ -40,8 +40,10 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
   temps − 30 ms × carte gardée − 60 ms si annonce juste, faux départ, double faux départ / égalité,
   blessure (2-3 j) ou élimination (4-6 j), Magot défaussé, option médiane, délai dépassé = médiane,
   temps plafonné à 5 s, historique des 20 derniers temps des humains, Duelliste ivre.
-- ⏳ 1.9 `viewFor` + tests de non-fuite ; tests d'invariants sur des milliers de parties aléatoires
-  (conservation des cartes, déterminisme, aller-retour JSON).
+- ✅ 1.9 `viewFor`, `eventsFor`, `actorsOf`, `mustAct` ; test de non-fuite par perturbation (vue
+  identique quand on modifie toute l'information cachée, > 1 000 couples situation × joueur) ;
+  200 parties complètes au hasard (40 par table) : conservation des cartes, tailles de main,
+  JSON pur, rejeu identique depuis la graine et les actions.
 
 ## Étape 2 : bots et simulation
 
@@ -89,3 +91,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 | 2026-12-04 | 1.6 | ✅ | ✅ 96/96 | — | contre-épreuve : immunité des protégés et désamorçage cassés → détectés |
 | 2026-12-04 | 1.7 | ✅ | ✅ 106/106 | — | contre-épreuve : protection contre le Barman et fin d'ivresse cassées → détectées |
 | 2026-12-04 | 1.8 | ✅ | ✅ 121/121 | — | contre-épreuve : poids de la carte et bonus d'annonce cassés → détectés |
+| 2026-12-04 | 1.9 | ✅ | ✅ 137/137 (5 s) | — | contre-épreuve : 2 fuites injectées dans `viewFor` → détectées |

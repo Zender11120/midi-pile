@@ -67,6 +67,25 @@ supabase/               schéma SQL, RLS, Edge Functions (le moteur y tourne cô
 - En ligne, le moteur tourne UNIQUEMENT dans l'Edge Function ; le client envoie des actions et ne
   reçoit que sa vue. Les règles RLS interdisent tout accès direct à l'état complet.
 
+### Protocole d'actions du moteur
+
+`state.step` dit ce que la partie attend ; `actorsOf(state)` / `mustAct(view)` disent qui doit agir.
+
+| Étape | Action attendue | Remarques |
+|---|---|---|
+| `newRound` | `startRound` | lancée par l'hôte (contrôleur solo ou serveur) |
+| `play` | `play { card, target?, targets?, guess?, cells?, mode? }` | joueur ivre : sans cible ni carte nommée |
+| `guess` | `guess { guess }` | Pistolero / Duelliste ivre, après tirage public de la cible |
+| `shoot` | `shoot { cells }` | exactement `shots` planques (connu du seul tireur) |
+| `duel` | `react { reaction }` × 2 | `{kind:'time',ms}`, `{kind:'early'}`, `{kind:'timeout'}` (médiane) ; ordre libre |
+| `hide` | `hide { cell }` | puis tour suivant (pioche automatique) |
+| `gameOver` | aucune | |
+
+- Une action refusée lève `RuleError` (`code` stable, `message` en français affichable).
+- `applyAction` ne modifie jamais l'état reçu ; `applyActionInPlace` (simulation) le modifie.
+- Événements : `to` absent = public, sinon réservé à ces places ; `eventsFor(events, seat)` filtre.
+- Tests : `src/engine/testing.ts` (`scenario`, `run`, `randomAction`, `playRandomGame`).
+
 ## Règles du jeu (résumé)
 
 Valeurs et rôles : 0 Hors-la-loi · 1 Pistolero · 2 Chasseur de primes · 3 Poseur de dynamite ·
