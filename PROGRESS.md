@@ -1,0 +1,75 @@
+# Suivi du chantier : Midi pile
+
+Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point d'arrêt (validation de l'utilisateur)
+
+## Points ouverts
+
+- ⛔ **`tools/midi_pile_sim.py` absent.** Le simulateur de référence n'est pas dans le dépôt. Il bloque
+  le portage fidèle des bots et la comparaison sur 10 000 manches (étape 2). Les étapes 0 et 1 n'en
+  dépendent pas.
+
+## Étape 0 : socle
+
+- ✅ Vite 8 + React 19 + TypeScript 7 strict + Vitest 5 ; `index.html` en français, portrait.
+- ✅ Garde-fou de pureté : `tsconfig.engine.json` (sans DOM ni Node) ; sonde vérifiée (`document`,
+  `fetch`, `setTimeout`, `process` refusés).
+- ✅ Données de base : `src/engine/cards.ts` (10 rôles), `src/config/players.ts` (tableau de la spec,
+  pioches, objectifs, constantes du duel).
+- ✅ `CLAUDE.md` (règles, interprétations validées, architecture, conventions) et ce fichier.
+
+## Étape 1 : moteur de règles
+
+- ⏳ 1.1 Générateur aléatoire à graine (état dans la partie), types de l'état, des actions et des
+  événements, `createGame`.
+- ⏳ 1.2 Mise en place et déroulé du tour : pioche, planques, fins de manche (Midi, dernier
+  survivant), score, fin de partie.
+- ⏳ 1.3 Hors-la-loi, Magot, Croque-mort, Tricheur.
+- ⏳ 1.4 Pistolero (bonne / mauvaise carte, Magot lourd).
+- ⏳ 1.5 Chasseur de primes (contrat, prime, capture).
+- ⏳ 1.6 Poseur de dynamite et Pisteur (explosion, désamorçage, pioche vide, carte retirée).
+- ⏳ 1.7 Barman (ivresse, cible au hasard).
+- ⏳ 1.8 Duelliste (score, annonce, faux départ, blessure / élimination, médiane, délai dépassé).
+- ⏳ 1.9 `viewFor` + tests de non-fuite ; tests d'invariants sur des milliers de parties aléatoires
+  (conservation des cartes, déterminisme, aller-retour JSON).
+
+## Étape 2 : bots et simulation
+
+- ⛔ 2.1 Portage des heuristiques de `tools/midi_pile_sim.py` (en attente du fichier).
+- ⏳ 2.2 `scripts/sim.ts` : part des manches finies à Midi, avantage de chaque carte de départ,
+  places à table.
+- ⛔ 2.3 Comparaison avec le simulateur Python sur 10 000 manches (2 à 6 joueurs), rapport des écarts.
+- ⏸ Validation 1.
+
+## Étape 3 : solo jouable
+
+- ⏳ Accueil, réglages (1 à 5 bots, option médiane), écran Règles.
+- ⏳ Table en portrait : adversaires, rue, main, journal ; contrôleur local (bots, animations
+  passables) ; fin de manche et de partie ; sauvegarde locale.
+
+## Étape 4 : mini-jeux
+
+- ⏳ La Planque (tirs, Dynamite, Barman, inspection du Pisteur).
+- ⏳ Le Dégainé (`pointerdown`, `performance.now`, faux départ, vibration Android).
+- ⏳ Build PWA + création du dépôt public + déploiement GitHub Pages pour test sur téléphone.
+- ⏸ Validation 2 (et questions propres au multijoueur).
+
+## Étape 5 : multijoueur
+
+- ⏳ Schéma SQL et RLS (état complet inaccessible, une vue par joueur).
+- ⏳ Edge Function (moteur et bots côté serveur).
+- ⏳ Création de partie, invitation par code ou lien, places complétées par des bots.
+- ⏳ « Mes parties » + mises à jour en direct (Realtime).
+- ⏳ Duels asynchrones (24 h configurables, puis médiane du joueur).
+- ⏳ Tests RLS : un joueur ne lit ni l'état complet ni la vue d'un autre.
+
+## Étape 6 : finition
+
+- ⏳ PWA installable (manifest, icônes maison, solo hors ligne).
+- ⏳ Déploiement automatique GitHub Actions → Pages.
+- ⏳ README : projet Supabase gratuit, variables d'environnement, limites connues.
+
+## Journal des vérifications
+
+| Date | Étape | Typage | Tests | Build | Remarques |
+|---|---|---|---|---|---|
+| 2026-12-04 | 0 | ✅ | ✅ 10/10 | ✅ | sonde de pureté du moteur OK |

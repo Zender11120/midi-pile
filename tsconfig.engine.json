@@ -1,0 +1,10 @@
+{
+  "//": "Garantit la pureté du moteur, de la config et des bots : ni DOM, ni API Node, ni réseau.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/engine", "src/config", "src/bots"],
+  "exclude": ["**/*.test.ts"]
+}
