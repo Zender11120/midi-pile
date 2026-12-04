@@ -45,11 +45,13 @@ Suivi de l'avancement : `PROGRESS.md` (à mettre à jour à chaque commit).
 ```
 src/config/players.ts   SEUL endroit des chiffres (tableau par nombre de joueurs, RULES)
 src/config/bots.ts      réglages des bots (ce ne sont pas des règles du jeu)
+src/config/ui.ts        rythme de l'interface en solo (délais avant chaque coup de bot)
 src/engine/             moteur de règles PUR : ni DOM, ni réseau, ni Node
 src/bots/               IA : createBot → observe(événements filtrés, vue) → decide ; simulate
+src/client/types.ts     contrat GameClient entre l'écran et la partie (solo ou en ligne)
 src/minigames/          La Planque, Le Dégainé
-src/ui/                 écrans React (portrait, grandes zones tactiles)
-src/solo/               partie locale : état complet + bots, n'expose que viewFor(humain)
+src/ui/                 écrans React (portrait, grandes zones tactiles) ; textes FR dans ui/text
+src/solo/               partie locale : état complet + bots, n'expose que viewFor(humain) ; sauvegarde
 src/online/             client Supabase (étape 5), même interface que solo
 scripts/sim.ts          simulation sans interface (Midi, cartes de départ, places à table)
 supabase/               schéma SQL, RLS, Edge Functions (le moteur y tourne côté serveur)
@@ -67,6 +69,18 @@ supabase/               schéma SQL, RLS, Edge Functions (le moteur y tourne cô
   événements qui lui sont visibles. Les bots aussi.
 - En ligne, le moteur tourne UNIQUEMENT dans l'Edge Function ; le client envoie des actions et ne
   reçoit que sa vue. Les règles RLS interdisent tout accès direct à l'état complet.
+
+### Interface
+
+- L'écran ne connaît qu'un `GameClient` : `getSnapshot()` → `{ view, log, pending }` (vue du
+  joueur, journal de ses événements filtrés, bots qui vont jouer), `send(action)` (rejette avec la
+  `RuleError` affichable), `skip()` (passer les animations), `subscribe` pour `useSyncExternalStore`.
+- La saisie d'un coup est une logique pure (`ui/table/interaction.ts`) : brouillon (carte, mode,
+  cibles, carte nommée) → ce qu'il faut demander ensuite ; les planques partent à la dernière tape.
+- Textes : tutoiement ; aucun accord de genre sur les joueurs (« hors jeu », « intouchable »,
+  « ivre ») ; noms de bots sans article masculin (« de Le Kid » serait fautif).
+- Sauvegarde locale : clés `midi-pile:*` (`src/solo/storage.ts`), JSON versionné, ignoré s'il est
+  abîmé. Tests d'interface : `happy-dom` + Testing Library, parties complètes jouées à l'écran.
 
 ### Protocole d'actions du moteur
 

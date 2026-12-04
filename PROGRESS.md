@@ -4,10 +4,13 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 
 ## Points ouverts
 
-- ⛔ **`tools/midi_pile_sim.py` absent.** Le simulateur de référence n'est pas dans le dépôt. Les bots
-  ont donc été écrits d'après la description de la spec, et la comparaison sur 10 000 manches avec
-  le Python reste impossible (2.3). Dès que le fichier est déposé : portage des heuristiques puis
-  comparaison, indicateur par indicateur.
+- **Simulateur Python absent** (`tools/midi_pile_sim.py`) : l'utilisateur ne l'a pas. Décision du
+  2026-12-04 : on garde les bots écrits d'après les règles, le calibrage du jeu viendra plus tard.
+- **Magot lourd** : les bots exploitent cette règle cachée (elle fait partie des règles données).
+  À rediscuter si l'utilisateur préfère des bots qui l'ignorent.
+- **Avant le premier envoi sur GitHub (étape 4)** : les commits portent l'adresse e-mail personnelle
+  de l'utilisateur ; un dépôt public la rendrait visible. Lui demander s'il préfère l'adresse
+  « noreply » de GitHub (réécriture de l'auteur des commits) ou s'il accepte de la publier.
 
 ## Étape 0 : socle
 
@@ -63,8 +66,9 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 - ✅ 2.2 `npm run sim` (`scripts/sim.ts` + `src/bots/simulate.ts`) : part des manches finies à Midi,
   avantage de chaque carte de départ, places à table (plus captures, éliminations, durée) ; options
   `--players`, `--rounds`, `--seed`, `--median`, `--json`. 5 × 10 000 manches en 12 s.
-- ⛔ 2.3 Comparaison avec le simulateur Python : impossible sans `tools/midi_pile_sim.py`.
-- ⏸ Validation 1 : en attente de l'utilisateur.
+- ➖ 2.3 Comparaison avec le simulateur Python : abandonnée pour l'instant (pas de simulateur ;
+  calibrage plus tard, accord de l'utilisateur).
+- ✅ Validation 1 : accordée le 2026-12-04 (« Passons à l'étape 3 »).
 
 ### Résultats de référence (graine « midi-pile », 10 000 manches par table, temps bruts)
 
@@ -81,14 +85,32 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 
 ## Étape 3 : solo jouable
 
-- ⏳ Accueil, réglages (1 à 5 bots, option médiane), écran Règles.
-- ⏳ Table en portrait : adversaires, rue, main, journal ; contrôleur local (bots, animations
-  passables) ; fin de manche et de partie ; sauvegarde locale.
+- ✅ 3.1 Contrat `GameClient` (`src/client/types.ts`), le même en solo et en ligne : l'écran ne reçoit
+  que `{ view, log, pending }` (vue du joueur, journal de ses événements filtrés, bots en attente),
+  envoie des actions (`send`) et peut passer les animations (`skip`).
+- ✅ 3.1 Contrôleur solo (`src/solo/`) : état complet et mémoire des bots en local, première manche
+  lancée d'office, bots joués un par un au rythme de `src/config/ui.ts` (1,3 s avant une carte,
+  « Passer » les fait jouer tout de suite), sauvegarde après chaque coup (localStorage, reprise à
+  l'identique), réglages et temps de réaction du joueur gardés d'une partie à l'autre (médiane).
+- ✅ 3.2 Accueil (reprendre / nouvelle partie / règles), réglages (1 à 5 bots, temps bruts ou
+  médiane), écran Règles (chiffres lus dans `config/players.ts` selon le nombre de joueurs, sans la
+  règle cachée), routeur par `#/…` (compatible GitHub Pages).
+- ✅ 3.3 Table en portrait : adversaires (pépites, cartes en main, intouchable, ivre haute / basse,
+  dynamite posée, mon contrat, défausses), rue de 2 colonnes, bandeau (qui joue + 3 derniers coups,
+  bouton « Passer »), ma main (effet de la carte au toucher), saisie guidée du coup (carte → mode →
+  cible(s) → carte nommée → confirmation ; confirmation renforcée pour le Magot), fin de manche
+  (mains révélées, contrats, pépites) et de partie (Rejouer / Accueil), journal complet, menu
+  (règles, accueil). Textes au tutoiement, sans accord de genre sur les joueurs.
+- ✅ 3.3 Versions jouables des deux mini-jeux, finies à l'étape 4 :
+  - La Planque : on touche les planques de la rue, une tape chacune, le choix part à la dernière ;
+  - Le Dégainé : « Prêt », signal posé dans le DOM sur une image `requestAnimationFrame`, temps =
+    horodatage du `pointerdown` − image du signal, faux départ, vibration (Android).
+- ✅ Vérifié dans Chrome au format téléphone (390 × 844, 3 et 5 bots) : captures de chaque écran.
 
 ## Étape 4 : mini-jeux
 
-- ⏳ La Planque (tirs, Dynamite, Barman, inspection du Pisteur).
-- ⏳ Le Dégainé (`pointerdown`, `performance.now`, faux départ, vibration Android).
+- ⏳ La Planque : retours visuels (tirs, explosion, tournée, inspection) et essais sur téléphone.
+- ⏳ Le Dégainé : tests dédiés (signal, faux départ, mesure), essais sur téléphone.
 - ⏳ Build PWA + création du dépôt public + déploiement GitHub Pages pour test sur téléphone.
 - ⏸ Validation 2 (et questions propres au multijoueur).
 
@@ -119,3 +141,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 1.8 | ✅ | ✅ 121/121 | — | contre-épreuve : poids de la carte et bonus d'annonce cassés → détectés |
 | 2026-12-04 | 1.9 | ✅ | ✅ 137/137 (5 s) | — | contre-épreuve : 2 fuites injectées dans `viewFor` → détectées |
 | 2026-12-04 | 2.1-2.2 | ✅ | ✅ 166/166 | — | contre-épreuve : bot qui joue le Magot, échange du Tricheur oublié → détectés ; `npm run sim` complet OK |
+| 2026-12-04 | 3 | ✅ | ✅ 214/214 | ✅ 94 Ko (gzip) | 10 parties solo complètes (1 à 5 bots) ; 8 parties jouées entièrement à l'écran, toutes les sortes de coups saisies ; contre-épreuve : fuite d'événements privés dans le journal et Pisteur limité à 1 cible → détectés |
