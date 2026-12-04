@@ -4,9 +4,10 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 
 ## Points ouverts
 
-- ⛔ **`tools/midi_pile_sim.py` absent.** Le simulateur de référence n'est pas dans le dépôt. Il bloque
-  le portage fidèle des bots et la comparaison sur 10 000 manches (étape 2). Les étapes 0 et 1 n'en
-  dépendent pas.
+- ⛔ **`tools/midi_pile_sim.py` absent.** Le simulateur de référence n'est pas dans le dépôt. Les bots
+  ont donc été écrits d'après la description de la spec, et la comparaison sur 10 000 manches avec
+  le Python reste impossible (2.3). Dès que le fichier est déposé : portage des heuristiques puis
+  comparaison, indicateur par indicateur.
 
 ## Étape 0 : socle
 
@@ -47,11 +48,36 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 
 ## Étape 2 : bots et simulation
 
-- ⛔ 2.1 Portage des heuristiques de `tools/midi_pile_sim.py` (en attente du fichier).
-- ⏳ 2.2 `scripts/sim.ts` : part des manches finies à Midi, avantage de chaque carte de départ,
-  places à table.
-- ⛔ 2.3 Comparaison avec le simulateur Python sur 10 000 manches (2 à 6 joueurs), rapport des écarts.
-- ⏸ Validation 1.
+- ✅ 2.1 Bots écrits d'après la description (le Python est absent). Ils ne lisent que leur vue et
+  leurs événements filtrés.
+  - Mémoire (`src/bots/memory.ts`, JSON pur) : cartes vues (Pisteur, tir qui touche, échange),
+    échanges entre autres joueurs, cartes exclues (tir qui touche sans tuer), déduction tirée du
+    nombre de tirs de son Pistolero (y compris le Magot lourd), indices haute / basse, planques
+    révélées par une explosion, contrats ouverts des autres Chasseurs, sa propre carte exposée.
+  - Comptage (`beliefs.ts`) : cartes encore invisibles et carte probable de chaque adversaire.
+  - Décision (`policy.ts`) : chaque coup est noté par la chance estimée de gagner la manche (carte
+    gardée à Midi, risques d'ici le prochain tour, élimination, pépites) ; réglages dans
+    `src/config/bots.ts` ; réflexes du Dégainé N(250 ms, 40 ms) ; ne joue jamais le Magot.
+  - Niveau mesuré : face à des joueurs aléatoires, un bot gagne environ 69 % des manches à 2 joueurs
+    (hasard : 50 %), 49 % à 4 (25 %) et 36 % à 6 (16,7 %).
+- ✅ 2.2 `npm run sim` (`scripts/sim.ts` + `src/bots/simulate.ts`) : part des manches finies à Midi,
+  avantage de chaque carte de départ, places à table (plus captures, éliminations, durée) ; options
+  `--players`, `--rounds`, `--seed`, `--median`, `--json`. 5 × 10 000 manches en 12 s.
+- ⛔ 2.3 Comparaison avec le simulateur Python : impossible sans `tools/midi_pile_sim.py`.
+- ⏸ Validation 1 : en attente de l'utilisateur.
+
+### Résultats de référence (graine « midi-pile », 10 000 manches par table, temps bruts)
+
+| Joueurs | Fin à Midi | Tours / manche | 1er joueur | Carte de départ la plus forte | La plus faible |
+|---|---|---|---|---|---|
+| 2 | 42,8 % | 8,4 | 52,3 % (+2,3) | Pistolero 54,4 % (+4,4) | Magot 37,6 % (−12,4) |
+| 3 | 62,6 % | 11,3 | 33,0 % (−0,4) | Pistolero 37,1 % (+3,7) | Magot 19,4 % (−14,0) |
+| 4 | 47,3 % | 14,0 | 26,0 % (+1,0) | Tricheur 29,1 % (+4,1) | Barman 22,1 % (−2,9) |
+| 5 | 55,2 % | 19,9 | 20,0 % (0,0) | Croque-mort 22,9 % (+2,9) | Magot 14,8 % (−5,2) |
+| 6 | 62,6 % | 22,9 | 16,3 % (−0,3) | Tricheur 18,3 % (+1,6) | Duelliste 14,3 % (−2,4) |
+
+Écarts en points par rapport à la moyenne (1 / nombre de joueurs). Précision : environ ±1 point
+pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 
 ## Étape 3 : solo jouable
 
@@ -92,3 +118,4 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 | 2026-12-04 | 1.7 | ✅ | ✅ 106/106 | — | contre-épreuve : protection contre le Barman et fin d'ivresse cassées → détectées |
 | 2026-12-04 | 1.8 | ✅ | ✅ 121/121 | — | contre-épreuve : poids de la carte et bonus d'annonce cassés → détectés |
 | 2026-12-04 | 1.9 | ✅ | ✅ 137/137 (5 s) | — | contre-épreuve : 2 fuites injectées dans `viewFor` → détectées |
+| 2026-12-04 | 2.1-2.2 | ✅ | ✅ 166/166 | — | contre-épreuve : bot qui joue le Magot, échange du Tricheur oublié → détectés ; `npm run sim` complet OK |

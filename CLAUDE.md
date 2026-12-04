@@ -44,13 +44,14 @@ Suivi de l'avancement : `PROGRESS.md` (à mettre à jour à chaque commit).
 
 ```
 src/config/players.ts   SEUL endroit des chiffres (tableau par nombre de joueurs, RULES)
+src/config/bots.ts      réglages des bots (ce ne sont pas des règles du jeu)
 src/engine/             moteur de règles PUR : ni DOM, ni réseau, ni Node
-src/bots/               IA (heuristiques, comptage des cartes, mémoire, indices publics)
+src/bots/               IA : createBot → observe(événements filtrés, vue) → decide ; simulate
 src/minigames/          La Planque, Le Dégainé
 src/ui/                 écrans React (portrait, grandes zones tactiles)
 src/solo/               partie locale : état complet + bots, n'expose que viewFor(humain)
 src/online/             client Supabase (étape 5), même interface que solo
-scripts/sim.ts          simulation sans interface (mêmes indicateurs que tools/midi_pile_sim.py)
+scripts/sim.ts          simulation sans interface (Midi, cartes de départ, places à table)
 supabase/               schéma SQL, RLS, Edge Functions (le moteur y tourne côté serveur)
 ```
 
