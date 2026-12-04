@@ -47,7 +47,7 @@ Suivi de l'avancement : `PROGRESS.md` (à mettre à jour à chaque commit).
 ```
 src/config/players.ts   SEUL endroit des chiffres (tableau par nombre de joueurs, RULES)
 src/config/bots.ts      réglages des bots (ce ne sont pas des règles du jeu)
-src/config/ui.ts        rythme de l'interface en solo (délais avant chaque coup de bot)
+src/config/ui.ts        rythme de l'interface (délais des bots en solo, carte posée sur la table)
 src/engine/             moteur de règles PUR : ni DOM, ni réseau, ni Node
 src/bots/               IA : createBot → observe(événements filtrés, vue) → decide ; simulate
 src/client/types.ts     contrat GameClient entre l'écran et la partie (solo ou en ligne)
@@ -85,10 +85,17 @@ public/                 icône dessinée maison (icon.svg) et ses PNG générés
   `RuleError` affichable), `skip()` (passer les animations), `subscribe` pour `useSyncExternalStore`.
 - La saisie d'un coup est une logique pure (`ui/table/interaction.ts`) : brouillon (carte, mode,
   cibles, carte nommée) → ce qu'il faut demander ensuite ; les planques partent à la dernière tape.
+- Table (`ui/table/`) : la rue (`Street`) est le plateau et occupe l'écran ; les adversaires sont
+  assis autour, dans l'ordre du tour (`seating.ts` → `Seats.tsx`). Une tape sur un joueur ouvre sa
+  fiche (`PlayerSheet.tsx` : cartes jouées) ou, pendant le choix d'une cible, le désigne. Le dernier
+  coup est posé en grand sur la rue (`story.ts`, logique pure → `TableStory.tsx`, Web Animations),
+  puis rangé dans la défausse du joueur ; durées dans `config/ui.ts` (`TABLE_STORY`).
 - Textes : tutoiement ; aucun accord de genre sur les joueurs (« hors jeu », « intouchable »,
   « ivre ») ; noms de bots sans article masculin (« de Le Kid » serait fautif).
 - Sauvegarde locale : clés `midi-pile:*` (`src/solo/storage.ts`), JSON versionné, ignoré s'il est
-  abîmé. Tests d'interface : `happy-dom` + Testing Library, parties complètes jouées à l'écran.
+  abîmé. Tests d'interface : `happy-dom` + Testing Library, parties complètes jouées à l'écran ;
+  `ui/table/testClient.ts` fournit des clients figés ou pilotés. happy-dom n'anime rien (pas de Web
+  Animations, tailles nulles) : la carte posée s'y range par minuterie (faux minuteurs de Vitest).
 
 ### Protocole d'actions du moteur
 

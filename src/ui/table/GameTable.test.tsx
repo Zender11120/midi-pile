@@ -70,9 +70,10 @@ async function perform(action: Action, view: PlayerView): Promise<void> {
         await tap(screen.getByRole('button', { name: action.mode === 'inspect' ? /^Inspecter/ : /^Regarder/ }));
       }
       const targets = action.targets ?? (action.target === undefined ? [] : [action.target]);
+      // Les cibles se touchent autour de la table.
       for (const target of targets) {
-        const group = screen.getByRole('group', { name: 'Cibles' });
-        await tap(within(group).getByRole('button', { name: names[target] }));
+        const seats = screen.getByRole('list', { name: 'Adversaires' });
+        await tap(within(seats).getByRole('button', { name: new RegExp(`^${names[target]} :`) }));
       }
       if (action.guess !== undefined) await chooseGuess(action.guess);
       if (action.cells !== undefined) {

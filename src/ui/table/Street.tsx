@@ -1,4 +1,3 @@
-import type { Ref } from 'react';
 import type { TableSetup } from '../../config/players.ts';
 import { range } from '../../engine/util.ts';
 import { cellNumber } from '../text/format.ts';
@@ -32,8 +31,8 @@ export interface StreetProps {
   caption?: string;
 }
 
-/** La rue : 2 colonnes de planques de part et d'autre de la chaussée. */
-export function Street({ table, hideout, myDynamite, picking, onPick, flash, caption, streetRef }: StreetProps & { streetRef?: Ref<HTMLDivElement> }) {
+/** La rue, plateau du jeu : 2 colonnes de planques de part et d'autre de la chaussée. */
+export function Street({ table, hideout, myDynamite, picking, onPick, flash, caption }: StreetProps) {
   const rows = range(table.rows);
   const cell = (index: number) => {
     const chosen = picking?.cells.includes(index) ?? false;
@@ -66,7 +65,7 @@ export function Street({ table, hideout, myDynamite, picking, onPick, flash, cap
     );
   };
   return (
-    <div ref={streetRef} className={`street${picking === null ? '' : ' is-picking'}`} aria-label="La rue">
+    <div className={`street${picking === null ? '' : ' is-picking'}`} aria-label="La rue">
       {picking !== null && caption !== undefined && (
         <p className="street__caption" aria-live="polite">
           {caption}

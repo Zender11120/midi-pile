@@ -24,7 +24,7 @@ export function recentLines(log: readonly LogEntry[], me: Seat, names: readonly 
 }
 
 export function Banner({ snap, names, onSkip }: { snap: ClientSnapshot; names: readonly string[]; onSkip: () => void }) {
-  const lines = recentLines(snap.log, snap.view.seat, names, 3);
+  const lines = recentLines(snap.log, snap.view.seat, names, 2);
   const lastBatch = lines.at(-1)?.batch;
   return (
     <section className="banner" aria-live="polite">

@@ -5,35 +5,15 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ClientSnapshot, GameClient, LogEntry } from '../../client/types.ts';
 import { applyAction } from '../../engine/apply.ts';
 import { CARD } from '../../engine/cards.ts';
 import { scenario } from '../../engine/testing.ts';
 import type { Action, GameEvent, GameState } from '../../engine/types.ts';
-import { viewFor } from '../../engine/view.ts';
 import { cardLabel } from '../text/cards.ts';
 import { GameTable } from './GameTable.tsx';
+import { frozenClient } from './testClient.ts';
 
 afterEach(cleanup);
-
-/** Un client qui montre toujours la même situation et garde les actions envoyées. */
-function frozenClient(state: GameState, events: GameEvent[] = []): { client: GameClient; sent: Action[] } {
-  const sent: Action[] = [];
-  const log: LogEntry[] = events.map((event, i) => ({ id: i + 1, batch: 1, event }));
-  const snapshot: ClientSnapshot = { view: viewFor(state, 0), log, pending: false };
-  const client: GameClient = {
-    seat: 0,
-    isHost: true,
-    getSnapshot: () => snapshot,
-    subscribe: () => () => {},
-    send: async (action) => {
-      sent.push(action);
-    },
-    skip: () => {},
-    dispose: () => {},
-  };
-  return { client, sent };
-}
 
 function show(state: GameState, events: GameEvent[] = []): Action[] {
   const { client, sent } = frozenClient(state, events);

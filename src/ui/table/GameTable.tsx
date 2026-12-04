@@ -1,8 +1,10 @@
 /**
- * La table de jeu, en portrait : adversaires en haut, la rue au milieu, ma main en bas.
- * Elle ne connaît que la vue du joueur et son journal, fournis par un `GameClient`.
+ * La table de jeu, en portrait : la rue sert de plateau et occupe l'écran, les adversaires sont
+ * assis autour, ma place et ma main sont en bas. Chaque carte jouée est posée en grand au milieu
+ * de la rue, puis rangée dans la défausse de son joueur ; une tape sur un joueur montre ses cartes
+ * jouées. L'écran ne connaît que la vue du joueur et son journal, fournis par un `GameClient`.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { GameClient, LogEntry } from '../../client/types.ts';
 import { isPlayerCount } from '../../config/players.ts';
 import type { Card } from '../../engine/cards.ts';
@@ -10,16 +12,21 @@ import { RuleError } from '../../engine/errors.ts';
 import type { Action, EventType, PlayerView, Reaction, Seat } from '../../engine/types.ts';
 import { DuelOutcome, QuickDraw, type DuelReport } from '../../minigames/QuickDraw.tsx';
 import { RulesContent } from '../screens/Rules.tsx';
+import { cardLabel } from '../text/cards.ts';
 import { describeEvent } from '../text/journal.ts';
 import { cellsPrompt } from '../text/prompts.ts';
 import { useSnapshot } from '../useSnapshot.ts';
 import { Banner } from './Banner.tsx';
-import { EMPTY_DRAFT, interactionFor, toggleCell, type Draft } from './interaction.ts';
+import { EMPTY_DRAFT, interactionFor, toggleCell, toggleTarget, type Draft } from './interaction.ts';
 import { JournalSheet } from './JournalSheet.tsx';
-import { Opponents } from './Opponents.tsx';
+import { PlayerSheet } from './PlayerSheet.tsx';
 import { PlayPanel } from './PlayPanel.tsx';
 import { GameOver, RoundEnd } from './RoundEnd.tsx';
+import { Seats } from './Seats.tsx';
+import { hasSideSeats } from './seating.ts';
+import { latestStory, storyMark } from './story.ts';
 import { MARKS, Street, type Flash } from './Street.tsx';
+import { TableStory } from './TableStory.tsx';
 
 export interface GameTableProps {
   client: GameClient;
@@ -71,7 +78,18 @@ export function lastDuel(log: readonly LogEntry[], me: Seat, names: readonly str
   return null;
 }
 
-type Sheet = 'none' | 'journal' | 'rules' | 'menu';
+/** Joueurs visés par le coup en cours : la cible d'un tireur ou d'un duel, ou celle que je choisis. */
+export function aimedSeats(view: PlayerView, draft: Draft): Seat[] {
+  const step = view.step;
+  if (step.kind === 'shoot' || step.kind === 'guess') return [step.target];
+  if (step.kind === 'duel') return [step.defender];
+  if (step.kind === 'play' && step.seat === view.seat && draft.card !== null) return draft.targets;
+  return [];
+}
+
+type Sheet = { kind: 'none' } | { kind: 'journal' } | { kind: 'rules' } | { kind: 'menu' } | { kind: 'seat'; seat: Seat };
+
+const NO_SHEET: Sheet = { kind: 'none' };
 
 /** L'horloge : cartes restantes avant Midi. */
 function clockText(deckCount: number, roundOver: boolean): string {
@@ -91,10 +109,21 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
   const cells = local.key === key ? local.cells : [];
   const [info, setInfo] = useState<Card | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<Sheet>('none');
+  const [sheet, setSheet] = useState<Sheet>(NO_SHEET);
+  const closeSheet = () => setSheet(NO_SHEET);
   // Résultat du Dégainé : montré une fois, pour les duels joués pendant que l'écran est ouvert.
   const duelReport = useMemo(() => lastDuel(snap.log, view.seat, view.players.map((p) => p.name)), [snap.log, view]);
   const [seenDuel, setSeenDuel] = useState(() => duelReport?.id ?? 0);
+  // Carte posée en grand : pour les coups joués pendant que l'écran est ouvert, et de retour sur
+  // la table quand une suite arrive (repère : dernière ligne racontée).
+  const story = useMemo(() => latestStory(snap.log, view.seat, view.players.map((p) => p.name)), [snap.log, view]);
+  const [told, setTold] = useState(() => (story === null ? 0 : storyMark(story)));
+
+  const tableRef = useRef<HTMLElement>(null);
+  const seatElement = useCallback(
+    (seat: Seat) => tableRef.current?.querySelector<HTMLElement>(`[data-seat="${seat}"]`) ?? null,
+    [],
+  );
 
   const send = useCallback(
     async (action: Action) => {
@@ -111,25 +140,27 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
 
   const interaction = interactionFor(view, draft);
   const picking = interaction.kind === 'cells' ? { purpose: interaction.purpose, cells, count: interaction.count } : null;
+  const aimed = aimedSeats(view, draft);
 
-  // Sur un petit écran, amener sous le doigt ce qu'il faut toucher maintenant.
-  const streetRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const focus = interaction.kind === 'cells' ? 'street' : ['targets', 'guess', 'mode', 'confirm'].includes(interaction.kind) ? 'panel' : null;
-  useEffect(() => {
-    const target = focus === 'street' ? streetRef.current : focus === 'panel' ? panelRef.current : null;
-    target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-  }, [focus, key, draft.card]);
+  const changeDraft = (next: Draft) => {
+    setError(null);
+    setLocal({ key, draft: next, cells: [] });
+  };
 
   const pick = (cell: number) => {
     if (interaction.kind !== 'cells') return;
     const next = toggleCell(cells, cell, interaction.count);
-    if (next.length === interaction.count) {
-      setLocal({ key, draft, cells: next });
-      void send(interaction.build(next));
-    } else {
-      setLocal({ key, draft, cells: next });
+    setLocal({ key, draft, cells: next });
+    if (next.length === interaction.count) void send(interaction.build(next));
+  };
+
+  // Une tape sur un joueur : il devient ma cible si j'en choisis une, sinon on ouvre sa fiche.
+  const onSeat = (seat: Seat) => {
+    if (interaction.kind === 'targets' && interaction.candidates.includes(seat)) {
+      changeDraft(toggleTarget(draft, seat, interaction.count));
+      return;
     }
+    setSheet({ kind: 'seat', seat });
   };
 
   const duel = view.step.kind === 'duel' && interaction.kind === 'duel' ? view.step : null;
@@ -137,7 +168,7 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
   const playerCount = view.players.length;
 
   return (
-    <main className="table">
+    <main className="table" ref={tableRef}>
       <header className="table__header">
         <span className="table__round">{round === null ? 'Midi pile' : `Manche ${round.number}`}</span>
         {round !== null && (
@@ -146,53 +177,68 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
           </span>
         )}
         <span className="table__tools">
-          <button type="button" className="icon-button" onClick={() => setSheet('journal')}>
+          <button type="button" className="icon-button" onClick={() => setSheet({ kind: 'journal' })}>
             Journal
           </button>
-          <button type="button" className="icon-button" aria-label="Menu" onClick={() => setSheet('menu')}>
+          <button type="button" className="icon-button" aria-label="Menu" onClick={() => setSheet({ kind: 'menu' })}>
             ☰
           </button>
         </span>
       </header>
 
-      <Opponents view={view} />
+      <Banner snap={snap} names={names} onSkip={() => client.skip()} />
 
       {round !== null && round.faceUp.length > 0 && (
-        <p className="face-up">Retirées face visible : {round.faceUp.join(', ')}</p>
+        <p className="face-up" aria-label={`Retirées face visible : ${round.faceUp.map(cardLabel).join(', ')}`}>
+          Retirées face visible :{' '}
+          {round.faceUp.map((card, i) => (
+            <span key={i} className={`chip card--v${card}`}>
+              {card}
+            </span>
+          ))}
+        </p>
       )}
 
-      <Street
-        table={view.table}
-        hideout={view.hideout}
-        myDynamite={view.myDynamite}
-        picking={picking}
-        onPick={pick}
-        flash={lastFlash(snap.log)}
-        caption={
-          picking === null
-            ? undefined
-            : `${MARKS[picking.purpose]} ${cellsPrompt(picking.purpose, picking.count)}${picking.count > 1 ? ` (${picking.cells.length}/${picking.count})` : ''}`
-        }
-        streetRef={streetRef}
-      />
-
-      <Banner snap={snap} names={names} onSkip={() => client.skip()} />
+      <div className={`arena${hasSideSeats(playerCount - 1) ? ' has-sides' : ''}`}>
+        <Seats view={view} aimed={aimed} candidates={interaction.kind === 'targets' ? interaction.candidates : null} onSeat={onSeat} />
+        <div className="board">
+          <Street
+            table={view.table}
+            hideout={view.hideout}
+            myDynamite={view.myDynamite}
+            picking={picking}
+            onPick={pick}
+            flash={lastFlash(snap.log)}
+            caption={
+              picking === null
+                ? undefined
+                : `${MARKS[picking.purpose]} ${cellsPrompt(picking.purpose, picking.count)}${picking.count > 1 ? ` (${picking.cells.length}/${picking.count})` : ''}`
+            }
+          />
+          {story !== null && storyMark(story) > told && (
+            <TableStory
+              key={story.id}
+              story={story}
+              dock={interaction.kind === 'cells' && interaction.purpose !== 'hide'}
+              seatElement={seatElement}
+              onDone={setTold}
+            />
+          )}
+        </div>
+      </div>
 
       <PlayPanel
         view={view}
         names={names}
         interaction={interaction}
         draft={draft}
-        onDraft={(d) => {
-          setError(null);
-          setLocal({ key, draft: d, cells: [] });
-        }}
+        onDraft={changeDraft}
         info={info}
         onInfo={setInfo}
-        picked={cells.length}
         onSend={(action) => void send(action)}
+        onSeat={onSeat}
+        aimed={aimed.includes(view.seat)}
         error={error}
-        panelRef={panelRef}
       />
 
       {duel !== null && (
@@ -205,10 +251,10 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         />
       )}
 
-      {interaction.kind === 'newRound' && sheet === 'none' && client.isHost && (
-        <RoundEnd view={view} onNext={() => void send({ type: 'startRound' })} onJournal={() => setSheet('journal')} />
+      {interaction.kind === 'newRound' && sheet.kind === 'none' && client.isHost && (
+        <RoundEnd view={view} onNext={() => void send({ type: 'startRound' })} onJournal={() => setSheet({ kind: 'journal' })} />
       )}
-      {interaction.kind === 'gameOver' && sheet === 'none' && <GameOver view={view} onReplay={onReplay} onHome={onHome} />}
+      {interaction.kind === 'gameOver' && sheet.kind === 'none' && <GameOver view={view} onReplay={onReplay} onHome={onHome} />}
 
       {duel === null && duelReport !== null && duelReport.id > seenDuel && (
         <DuelOutcome
@@ -220,13 +266,14 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         />
       )}
 
-      {sheet === 'journal' && <JournalSheet log={snap.log} me={view.seat} names={names} onClose={() => setSheet('none')} />}
-      {sheet === 'rules' && (
-        <div className="overlay sheet-backdrop" onClick={() => setSheet('none')}>
+      {sheet.kind === 'seat' && <PlayerSheet view={view} seat={sheet.seat} onClose={closeSheet} />}
+      {sheet.kind === 'journal' && <JournalSheet log={snap.log} me={view.seat} names={names} onClose={closeSheet} />}
+      {sheet.kind === 'rules' && (
+        <div className="overlay sheet-backdrop" onClick={closeSheet}>
           <section className="sheet sheet--tall" role="dialog" aria-label="Règles" onClick={(e) => e.stopPropagation()}>
             <header className="sheet__header">
               <h2>Règles</h2>
-              <button type="button" className="link-button" onClick={() => setSheet('none')}>
+              <button type="button" className="link-button" onClick={closeSheet}>
                 Fermer
               </button>
             </header>
@@ -234,17 +281,17 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
           </section>
         </div>
       )}
-      {sheet === 'menu' && (
-        <div className="overlay sheet-backdrop" onClick={() => setSheet('none')}>
+      {sheet.kind === 'menu' && (
+        <div className="overlay sheet-backdrop" onClick={closeSheet}>
           <section className="sheet" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
             <div className="menu">
-              <button type="button" className="button" onClick={() => setSheet('rules')}>
+              <button type="button" className="button" onClick={() => setSheet({ kind: 'rules' })}>
                 Règles
               </button>
               <button type="button" className="button" onClick={onHome}>
                 Accueil (la partie est gardée)
               </button>
-              <button type="button" className="link-button" onClick={() => setSheet('none')}>
+              <button type="button" className="link-button" onClick={closeSheet}>
                 Fermer
               </button>
             </div>

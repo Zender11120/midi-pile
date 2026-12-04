@@ -1,7 +1,8 @@
 import { CARD_NAME_FR, type Card } from '../../engine/cards.ts';
 import { CARD_EMOJI, CARD_SHORT_FR } from '../text/cards.ts';
 
-type Size = 'lg' | 'md' | 'sm';
+/** `xl` : la carte posée en grand sur la table ; elle suit la taille de la rue. */
+type Size = 'xl' | 'lg' | 'md' | 'sm';
 
 /** Face d'une carte : valeur, emoji du rôle, nom. */
 export function CardFace({ card, size = 'md' }: { card: Card; size?: Size }) {
@@ -11,7 +12,7 @@ export function CardFace({ card, size = 'md' }: { card: Card; size?: Size }) {
       <span className="card__emoji" aria-hidden="true">
         {CARD_EMOJI[card]}
       </span>
-      <span className="card__name">{size === 'lg' ? CARD_NAME_FR[card] : CARD_SHORT_FR[card]}</span>
+      <span className="card__name">{size === 'xl' || size === 'lg' ? CARD_NAME_FR[card] : CARD_SHORT_FR[card]}</span>
     </span>
   );
 }

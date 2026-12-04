@@ -138,6 +138,28 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   Chrome au format téléphone (390 × 844, tactile) : installable, hors connexion, partie à 5 joueurs
   jouée avec de vraies tapes (planques, Dégainé et son résultat, fin de manche, journal, règles),
   aucune erreur. Reste l'essai sur un vrai téléphone (vibration Android, installation sur iPhone).
+- ✅ 4.6 Table repensée pour des humains (retour de l'utilisateur du 2026-12-04 : « très peu adapté
+  pour des humains »). La rue devient le **plateau** et occupe l'écran ; les adversaires sont
+  **assis autour**, dans l'ordre du tour (`ui/table/seating.ts` : gauche, face, droite) ; ma place
+  et ma main restent en bas.
+  - **Carte posée en grand** au milieu de la rue (`ui/table/story.ts`, `TableStory.tsx`) : elle
+    arrive de la place du joueur (300 ms), reste lisible 1,7 s avec la phrase du coup et ses suites
+    (résultat du tir, du duel, prime…), puis rejoint sa défausse (350 ms). Une suite tardive la
+    fait revenir ; une tape la range ; l'explosion d'une dynamite est racontée de la même façon.
+    Rien n'est rejoué à l'ouverture d'une partie. Mouvement réduit respecté (pas d'animation).
+    Rythme des bots allongé (1,8 s avant chaque carte) pour laisser le temps de lire.
+  - **Une tape sur un joueur** (ou sur ma place) ouvre sa fiche (`PlayerSheet.tsx`) : pépites,
+    état (hors jeu, intouchable, ivre, dynamite, contrat), **cartes jouées dans l'ordre**, pertes
+    forcées comprises. Les places montrent en continu pépites, dos de carte, badges et défausse.
+  - **Cibles désignées en touchant le joueur** autour de la table (les places ciblables s'allument,
+    🎯 sur la cible) ; les pastilles de noms ont disparu. Une fois la cible choisie, toucher un
+    joueur ouvre sa fiche sans perdre le coup en cours (utile pour nommer une carte).
+  - Journal gardé (bouton en haut) ; bandeau réduit à 2 lignes. Plus aucun défilement automatique.
+  - Petits écrans : tailles en unités de conteneur (carte posée, numéros des planques), grille des
+    cartes à nommer compacte ; vérifié à 375 × 667 (iPhone SE) avec 5 bots.
+  - Tests : `seating.test.ts`, `story.test.ts`, `Seats.test.tsx` (places, fiches, cible au
+    toucher), `TableStory.test.tsx` (arrivée, lecture relancée, retour, rangement, planques à viser
+    ou à choisir) ; les 8 parties jouées à l'écran désignent leurs cibles en touchant les places.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -172,3 +194,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 4.1-4.2 | ✅ | ✅ 233/233 | — | contre-épreuve : temps mesuré à `performance.now()` au lieu de l'événement, fermeture sur le « click » fantôme, envoi une tape trop tard → détectés |
 | 2026-12-04 | 4.3-4.4 | ✅ | ✅ 233/233 | ✅ 95 Ko (gzip) + SW | installable et hors connexion vérifiés dans Chrome (build servi sous `/midi-pile/`) ; aucun 404 |
 | 2026-12-04 | 4.5 | ✅ | ❌ puis ✅ sur GitHub Actions | ✅ | 1ᵉʳ déploiement : un test de 40 parties à 6 joueurs (5,5 s) dépassait le délai par défaut de Vitest (5 s) sur la machine de GitHub → délai porté à 30 s ; site publié vérifié (installable, hors connexion, partie jouée au toucher, 0 erreur) |
+| 2026-12-04 | 4.6 | ✅ | ✅ 251/251 | ✅ 97 Ko (gzip) + SW | Chrome au format téléphone (390 × 844 à 1 et 5 bots, 375 × 667 à 5 bots) : la table tient sans défilement, 0 erreur ; contre-épreuve : ordre des places, cible au toucher, rejeu à l'ouverture, carte rangée pendant que je me cache, suite ignorée pendant le départ → détectés |
