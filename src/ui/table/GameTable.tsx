@@ -17,16 +17,16 @@ import { describeEvent } from '../text/journal.ts';
 import { cellsPrompt } from '../text/prompts.ts';
 import { useSnapshot } from '../useSnapshot.ts';
 import { Banner } from './Banner.tsx';
-import { EMPTY_DRAFT, interactionFor, toggleCell, toggleTarget, type Draft } from './interaction.ts';
+import { EMPTY_DRAFT, interactionFor, toggleCell, toggleTarget, type Draft, type Interaction } from './interaction.ts';
 import { JournalSheet } from './JournalSheet.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { PlayPanel } from './PlayPanel.tsx';
 import { GameOver, RoundEnd } from './RoundEnd.tsx';
 import { Seats } from './Seats.tsx';
 import { hasSideSeats } from './seating.ts';
-import { latestStory, storyMark } from './story.ts';
+import { latestStory, storyMark, type Story } from './story.ts';
 import { MARKS, Street, type Flash } from './Street.tsx';
-import { TableStory } from './TableStory.tsx';
+import { TableStory, type StoryHold } from './TableStory.tsx';
 
 export interface GameTableProps {
   client: GameClient;
@@ -87,6 +87,17 @@ export function aimedSeats(view: PlayerView, draft: Draft): Seat[] {
   return [];
 }
 
+/**
+ * Combien de temps la carte posée reste sur la table : jusqu'au passage du tour, sauf quand je dois
+ * toucher la rue (elle s'écarte : aussitôt pour viser, après le temps de lire pour me cacher) ou quand
+ * la manche finit sur ce coup (le temps de lire, puis le bilan).
+ */
+export function storyHold(story: Story, interaction: Interaction): StoryHold {
+  if (story.end === 'turn') return 'none';
+  if (interaction.kind === 'cells') return interaction.purpose === 'hide' ? 'read' : 'none';
+  return story.end === 'round' ? 'read' : 'turn';
+}
+
 type Sheet = { kind: 'none' } | { kind: 'journal' } | { kind: 'rules' } | { kind: 'menu' } | { kind: 'seat'; seat: Seat };
 
 const NO_SHEET: Sheet = { kind: 'none' };
@@ -118,6 +129,7 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
   // la table quand une suite arrive (repère : dernière ligne racontée).
   const story = useMemo(() => latestStory(snap.log, view.seat, view.players.map((p) => p.name)), [snap.log, view]);
   const [told, setTold] = useState(() => (story === null ? 0 : storyMark(story)));
+  const showingStory = story !== null && storyMark(story) > told;
 
   const tableRef = useRef<HTMLElement>(null);
   const seatElement = useCallback(
@@ -215,10 +227,11 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
                 : `${MARKS[picking.purpose]} ${cellsPrompt(picking.purpose, picking.count)}${picking.count > 1 ? ` (${picking.cells.length}/${picking.count})` : ''}`
             }
           />
-          {story !== null && storyMark(story) > told && (
+          {showingStory && (
             <TableStory
               key={story.id}
               story={story}
+              hold={storyHold(story, interaction)}
               dock={interaction.kind === 'cells' && interaction.purpose !== 'hide'}
               seatElement={seatElement}
               onDone={setTold}
@@ -251,10 +264,11 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         />
       )}
 
-      {interaction.kind === 'newRound' && sheet.kind === 'none' && client.isHost && (
+      {/* Le bilan attend que la carte du dernier coup ait été lue. */}
+      {interaction.kind === 'newRound' && sheet.kind === 'none' && client.isHost && !showingStory && (
         <RoundEnd view={view} onNext={() => void send({ type: 'startRound' })} onJournal={() => setSheet({ kind: 'journal' })} />
       )}
-      {interaction.kind === 'gameOver' && sheet.kind === 'none' && <GameOver view={view} onReplay={onReplay} onHome={onHome} />}
+      {interaction.kind === 'gameOver' && sheet.kind === 'none' && !showingStory && <GameOver view={view} onReplay={onReplay} onHome={onHome} />}
 
       {duel === null && duelReport !== null && duelReport.id > seenDuel && (
         <DuelOutcome

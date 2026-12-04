@@ -1,8 +1,9 @@
 /**
- * La carte jouée, posée en grand au milieu de la rue : elle arrive de la place du joueur, reste le
- * temps de lire le coup et ses suites, puis repart dans sa défausse. Une tape la range aussitôt.
- * Une suite qui arrive pendant son départ la fait revenir (résultat d'un tir, d'un duel…) ; elle se
- * range sans attendre, et sans bloquer les tapes, quand le joueur doit viser des planques.
+ * La carte jouée, posée en grand au milieu de la rue : elle arrive de la place du joueur et reste
+ * sur la table, avec le coup et ses suites, jusqu'à ce que le tour passe ; elle repart alors dans
+ * la défausse du joueur. Une tape la range aussitôt. Une suite qui arrive après son départ la fait
+ * revenir (résultat d'un tir, d'un duel…). Quand le joueur doit toucher la rue, elle s'écarte :
+ * sans attendre pour viser des planques, après le temps de lire pour se cacher.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { TABLE_STORY } from '../../config/ui.ts';
@@ -10,9 +11,16 @@ import type { Seat } from '../../engine/types.ts';
 import { CardFace } from '../components/CardView.tsx';
 import { storyMark, type Story } from './story.ts';
 
+/**
+ * Combien de temps la carte reste posée : `turn` jusqu'à ce que la table la range (le tour passe),
+ * `read` le temps de lire, `none` elle se range dès son arrivée.
+ */
+export type StoryHold = 'turn' | 'read' | 'none';
+
 export interface TableStoryProps {
   story: Story;
-  /** Le joueur doit viser des planques : la carte se range sans attendre et laisse passer les tapes. */
+  hold: StoryHold;
+  /** Le joueur doit viser des planques : la carte s'efface et laisse passer les tapes. */
   dock: boolean;
   /** Élément de la place d'un joueur, d'où part et où revient la carte. */
   seatElement: (seat: Seat) => HTMLElement | null;
@@ -40,7 +48,7 @@ function seatTransform(slot: HTMLElement, card: HTMLElement, seat: HTMLElement |
   return `translate(${Math.round(dx)}px, ${Math.round(dy)}px) scale(${scale.toFixed(2)})`;
 }
 
-export function TableStory({ story, dock, seatElement, onDone }: TableStoryProps) {
+export function TableStory({ story, hold, dock, seatElement, onDone }: TableStoryProps) {
   const mark = storyMark(story);
   const [leaving, setLeaving] = useState(false);
   // Repère retenu quand la carte part : une suite plus récente la fera revenir.
@@ -78,12 +86,13 @@ export function TableStory({ story, dock, seatElement, onDone }: TableStoryProps
     return () => animation?.cancel();
   }, []);
 
-  // Lecture, relancée à chaque nouvelle ligne ; écourtée quand le joueur doit viser des planques.
+  // La carte reste tant que le tour n'est pas passé ; sinon, le temps de lire (relancé à chaque
+  // nouvelle ligne), ou juste celui d'arriver.
   useEffect(() => {
-    if (leaving) return undefined;
-    const timer = setTimeout(leave, TABLE_STORY.enterMs + (dock ? 0 : TABLE_STORY.holdMs));
+    if (leaving || hold === 'turn') return undefined;
+    const timer = setTimeout(leave, TABLE_STORY.enterMs + (hold === 'read' ? TABLE_STORY.holdMs : 0));
     return () => clearTimeout(timer);
-  }, [leaving, dock, mark]);
+  }, [leaving, hold, mark]);
 
   // Une suite arrive pendant le départ : la carte revient au milieu de la rue.
   useEffect(() => {

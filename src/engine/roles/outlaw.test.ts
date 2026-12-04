@@ -48,6 +48,6 @@ describe('0 : Hors-la-loi joué', () => {
     const { state: after } = run(state, { type: 'play', seat: 0, card: 0, target: 1 }, { type: 'hide', seat: 0, cell: 0 });
     expect(after.nuggets).toEqual([8, 0, 0]);
     expect(after.winner).toBeNull();
-    expect(after.step).toEqual({ kind: 'play', seat: 1 });
+    expect(after.step).toEqual({ kind: 'newTurn', seat: 1 });
   });
 });

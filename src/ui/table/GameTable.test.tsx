@@ -39,6 +39,19 @@ async function waitForSignal(zone: HTMLElement): Promise<void> {
   expect(zone.getAttribute('data-signal')).toBe('on');
 }
 
+/**
+ * Range la carte posée sur la table, d'une tape, comme le joueur pressé : le bilan de la manche
+ * attend qu'elle ait été lue.
+ */
+async function clearTable(): Promise<void> {
+  const story = screen.queryByRole('status', { name: 'Sur la table' });
+  if (story === null) return;
+  await tap(story);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
 /** Sortes de coups saisis à l'écran pendant les parties complètes (vérifiées à la fin). */
 const performed = new Set<string>();
 
@@ -102,7 +115,11 @@ async function perform(action: Action, view: PlayerView): Promise<void> {
       });
       return;
     }
+    case 'startTurn':
+      await tap(screen.getByRole('button', { name: 'Piocher' }));
+      return;
     case 'startRound':
+      await clearTable();
       await tap(screen.getByRole('button', { name: 'Manche suivante' }));
   }
 }
@@ -135,6 +152,7 @@ async function playThroughUi(bots: number, duelMode: DuelMode, seed: string): Pr
     expect(game.save().batch, JSON.stringify(action)).toBeGreaterThan(before);
     actions++;
   }
+  await clearTable();
   return { game, actions };
 }
 
@@ -160,7 +178,7 @@ describe('table de jeu : parties complètes jouées à l’écran', () => {
 
   it('toutes les sortes de coups ont été saisies à l’écran', () => {
     const expected = [
-      'startRound', 'guess', 'shoot', 'hide', 'react:early', 'react:time',
+      'startRound', 'startTurn', 'guess', 'shoot', 'hide', 'react:early', 'react:time',
       'play:0', 'play:1', 'play:2', 'play:3', 'play:4:look', 'play:4:inspect', 'play:5', 'play:6', 'play:7', 'play:8',
       'play:1:ivre', 'play:7:ivre',
     ];
@@ -177,6 +195,11 @@ describe('table de jeu : affichage', () => {
     expect(screen.getAllByRole('button', { name: /^Planque \d/ })).toHaveLength(view.table.hideouts);
     expect(within(screen.getByRole('list', { name: 'Adversaires' })).getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByText('À toi de jouer.')).toBeDefined();
+    // Le tour m'est passé : je pioche quand je veux.
+    expect(view.hand).toHaveLength(1);
+    expect(screen.getByText('Pioche quand tu veux pour commencer ton tour.')).toBeDefined();
+    await tap(screen.getByRole('button', { name: 'Piocher' }));
+    expect(within(screen.getByRole('group', { name: 'Ta main' })).getAllByRole('button')).toHaveLength(2);
     expect(screen.getByText('Choisis la carte à jouer.')).toBeDefined();
     // Toucher une carte montre son effet ; « Changer de carte » revient au choix.
     const [first] = within(screen.getByRole('group', { name: 'Ta main' })).getAllByRole('button');

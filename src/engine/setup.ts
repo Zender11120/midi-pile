@@ -4,7 +4,7 @@ import { ROLES, type Card } from './cards.ts';
 import { emit, type Ctx } from './context.ts';
 import { RuleError } from './errors.ts';
 import { nextInt, seedRng, shuffleInPlace } from './rng.ts';
-import { startTurn } from './turn.ts';
+import { offerTurn } from './turn.ts';
 import type { GameConfig, GameState, Seat } from './types.ts';
 import { at, popLast, range } from './util.ts';
 
@@ -104,5 +104,5 @@ export function startRound(ctx: Ctx): void {
     emit(ctx, { type: 'dealt', seat, card: at(at(hands, seat), 0) }, [seat]);
     emit(ctx, { type: 'placed', seat, cell: at(hideouts, seat) }, [seat]);
   }
-  startTurn(ctx, starter);
+  offerTurn(ctx, starter);
 }

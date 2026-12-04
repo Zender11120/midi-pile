@@ -1,4 +1,7 @@
-/** Déroulé du tour : début de tour, défausses forcées, éliminations, planque, tour suivant. */
+/**
+ * Déroulé du tour : le tour passe au joueur suivant, qui le commence quand il a lu le coup
+ * précédent ; début de tour, défausses forcées, éliminations, planque, tour suivant.
+ */
 import { RULES } from '../config/players.ts';
 import { CARD, type Card } from './cards.ts';
 import { addNuggets, emit, expectSeat, expectStep, roundOf, tableOf, type Ctx } from './context.ts';
@@ -24,16 +27,32 @@ export function nextAliveSeat(r: RoundState, from: Seat): Seat {
 }
 
 /**
- * Début du tour : Midi si la pioche est vide ; (1) explosion des dynamites du joueur ;
- * (2) fin de sa protection ; Midi si l'explosion a vidé la pioche ; (3) pioche.
+ * Le tour passe à ce joueur : Midi si la pioche est vide (rien ne se passe avant le début du tour) ;
+ * sinon la partie attend qu'il commence son tour.
  */
-export function startTurn(ctx: Ctx, seat: Seat): void {
+export function offerTurn(ctx: Ctx, seat: Seat): void {
   const r = roundOf(ctx);
   r.current = seat;
   if (r.deck.length === 0) {
     endRound(ctx, 'midi');
     return;
   }
+  ctx.s.step = { kind: 'newTurn', seat };
+}
+
+/** Le joueur à qui le tour est passé le commence. */
+export function handleStartTurn(ctx: Ctx, seat: Seat): void {
+  const step = expectStep(ctx, 'newTurn');
+  expectSeat(step.seat, seat);
+  beginTurn(ctx, seat);
+}
+
+/**
+ * Début du tour : (1) explosion des dynamites du joueur ; (2) fin de sa protection ; Midi si
+ * l'explosion a vidé la pioche ; (3) pioche.
+ */
+function beginTurn(ctx: Ctx, seat: Seat): void {
+  const r = roundOf(ctx);
   r.turn += 1;
   emit(ctx, { type: 'turnStarted', seat, turn: r.turn });
 
@@ -144,11 +163,11 @@ export function eliminate(ctx: Ctx, seat: Seat, why: EliminationCause): void {
   if (r.alive.filter(Boolean).length === 1) endRound(ctx, 'lastStanding');
 }
 
-/** Passe au joueur vivant suivant. */
+/** Le tour passe au joueur vivant suivant. */
 export function endTurn(ctx: Ctx): void {
   if (ctx.roundEnded) return;
   const r = roundOf(ctx);
-  startTurn(ctx, nextAliveSeat(r, r.current));
+  offerTurn(ctx, nextAliveSeat(r, r.current));
 }
 
 /** Après l'effet d'une carte : le joueur choisit sa planque, ou la main passe s'il est éliminé. */

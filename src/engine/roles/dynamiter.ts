@@ -1,6 +1,6 @@
 /**
  * 3 : Poseur de dynamite. Piège en secret kd planques ; l'explosion a lieu au début du prochain
- * tour du poseur (voir `startTurn`) : chaque autre joueur non protégé caché dans la zone défausse
+ * tour du poseur (voir `beginTurn`) : chaque autre joueur non protégé caché dans la zone défausse
  * sa carte et en pioche une.
  */
 import { emit, roundOf, tableOf, type Ctx } from '../context.ts';

@@ -97,6 +97,8 @@ export function newSoloSave(settings: SoloSettings, seed: string, reactionTimes:
 
 function delayFor(step: Step): number {
   switch (step.kind) {
+    case 'newTurn':
+      return PACING.botTurnMs;
     case 'play':
       return PACING.botPlayMs;
     case 'guess':

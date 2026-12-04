@@ -27,6 +27,8 @@ export type Interaction =
   | { kind: 'newRound' }
   | { kind: 'gameOver' }
   | { kind: 'duel' }
+  /** Le tour m'est passé : je le commence (pioche) quand j'ai lu le coup précédent. */
+  | { kind: 'startTurn'; action: Action }
   | { kind: 'card' }
   | { kind: 'mode'; card: Card }
   | { kind: 'targets'; card: Card; count: number; candidates: Seat[] }
@@ -99,6 +101,8 @@ export function interactionFor(view: PlayerView, draft: Draft): Interaction {
   if (step.kind === 'gameOver') return { kind: 'gameOver' };
   if (!mustAct(view)) return { kind: 'wait' };
   switch (step.kind) {
+    case 'newTurn':
+      return { kind: 'startTurn', action: { type: 'startTurn', seat: me } };
     case 'duel':
       return { kind: 'duel' };
     case 'hide':

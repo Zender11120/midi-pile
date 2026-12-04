@@ -13,6 +13,8 @@ function stepView(step: Step, seat: Seat): StepView {
       return { kind: 'newRound' };
     case 'gameOver':
       return { kind: 'gameOver' };
+    case 'newTurn':
+      return { kind: 'newTurn', seat: step.seat };
     case 'play':
       return { kind: 'play', seat: step.seat };
     case 'guess':
@@ -99,6 +101,7 @@ export function eventsFor(events: readonly GameEvent[], seat: Seat): GameEvent[]
 export function actorsOf(state: GameState): Seat[] {
   const step = state.step;
   switch (step.kind) {
+    case 'newTurn':
     case 'play':
     case 'guess':
     case 'shoot':
@@ -119,6 +122,7 @@ export function actorsOf(state: GameState): Seat[] {
 export function mustAct(view: PlayerView): boolean {
   const step = view.step;
   switch (step.kind) {
+    case 'newTurn':
     case 'play':
     case 'guess':
     case 'shoot':

@@ -47,7 +47,7 @@ Suivi de l'avancement : `PROGRESS.md` (à mettre à jour à chaque commit).
 ```
 src/config/players.ts   SEUL endroit des chiffres (tableau par nombre de joueurs, RULES)
 src/config/bots.ts      réglages des bots (ce ne sont pas des règles du jeu)
-src/config/ui.ts        rythme de l'interface (délais des bots en solo, carte posée sur la table)
+src/config/ui.ts        rythme de l'interface (délais des bots en solo, dont botTurnMs ; carte posée)
 src/engine/             moteur de règles PUR : ni DOM, ni réseau, ni Node
 src/bots/               IA : createBot → observe(événements filtrés, vue) → decide ; simulate
 src/client/types.ts     contrat GameClient entre l'écran et la partie (solo ou en ligne)
@@ -104,11 +104,12 @@ public/                 icône dessinée maison (icon.svg) et ses PNG générés
 | Étape | Action attendue | Remarques |
 |---|---|---|
 | `newRound` | `startRound` | lancée par l'hôte (contrôleur solo ou serveur) |
+| `newTurn` | `startTurn` | le joueur à qui passe le tour le commence (il a pu lire le coup précédent) : explosion, fin de protection, pioche. Midi tombe avant, sans attendre |
 | `play` | `play { card, target?, targets?, guess?, cells?, mode? }` | joueur ivre : sans cible ni carte nommée |
 | `guess` | `guess { guess }` | Pistolero / Duelliste ivre, après tirage public de la cible |
 | `shoot` | `shoot { cells }` | exactement `shots` planques (connu du seul tireur) |
 | `duel` | `react { reaction }` × 2 | `{kind:'time',ms}`, `{kind:'early'}`, `{kind:'timeout'}` (médiane) ; ordre libre |
-| `hide` | `hide { cell }` | puis tour suivant (pioche automatique) |
+| `hide` | `hide { cell }` | puis `newTurn` du joueur suivant |
 | `gameOver` | aucune | |
 
 - Une action refusée lève `RuleError` (`code` stable, `message` en français affichable).

@@ -85,7 +85,7 @@ describe('La Planque', () => {
   it('hors de son choix, la rue ne se touche pas', () => {
     const state = applyAction(table(), { type: 'play', seat: 0, card: CARD.barman, cells: [3, 4, 5] }).state;
     const waiting = applyAction(state, { type: 'hide', seat: 0, cell: 0 }).state;
-    expect(waiting.step.kind).toBe('play');
+    expect(waiting.step.kind).toBe('newTurn');
     show(waiting);
     for (let n = 1; n <= 6; n++) {
       expect((cell(n) as HTMLButtonElement).disabled).toBe(true);

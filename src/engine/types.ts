@@ -47,6 +47,11 @@ export type Reaction = { kind: 'time'; ms: number } | { kind: 'early' } | { kind
 /** Ce que la partie attend maintenant. */
 export type Step =
   | { kind: 'newRound' }
+  /**
+   * Le tour passe à ce joueur : il valide quand il a lu le coup précédent, puis son tour commence
+   * (explosion de ses dynamites, fin de sa protection, pioche).
+   */
+  | { kind: 'newTurn'; seat: Seat }
   | { kind: 'play'; seat: Seat }
   /** Joueur ivre : sa cible vient d'être tirée au hasard, il doit maintenant nommer une carte. */
   | { kind: 'guess'; seat: Seat; card: Card; target: Seat }
@@ -139,6 +144,8 @@ export interface PlayAction {
 
 export type Action =
   | { readonly type: 'startRound' }
+  /** Le joueur à qui passe le tour le commence. */
+  | { readonly type: 'startTurn'; readonly seat: Seat }
   | PlayAction
   | { readonly type: 'guess'; readonly seat: Seat; readonly guess: Card }
   | { readonly type: 'shoot'; readonly seat: Seat; readonly cells: readonly number[] }
@@ -238,6 +245,7 @@ export interface PublicPlayer {
 export type StepView =
   | { kind: 'newRound' }
   | { kind: 'gameOver' }
+  | { kind: 'newTurn'; seat: Seat }
   | { kind: 'play'; seat: Seat }
   | { kind: 'guess'; seat: Seat; card: Card; target: Seat }
   /** `shots` n'est connu que du tireur (null pour les autres). */

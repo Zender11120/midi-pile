@@ -9,8 +9,8 @@ describe('9 : Le Magot', () => {
     expect(after.round?.discards[0]).toEqual([9, 5]);
     expect(after.round?.hands[0]).toEqual([]);
     expect(firstEvent(events, 'eliminated')).toEqual({ type: 'eliminated', seat: 0, cause: 'loot', revealed: [5] });
-    // Pas de planque pour un joueur éliminé : la main passe directement.
-    expect(after.step).toEqual({ kind: 'play', seat: 1 });
+    // Pas de planque pour un joueur éliminé : le tour passe directement au suivant.
+    expect(after.step).toEqual({ kind: 'newTurn', seat: 1 });
   });
 
   it('à 2 joueurs, l’adversaire gagne la manche', () => {

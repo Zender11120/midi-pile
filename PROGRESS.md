@@ -160,6 +160,12 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   - Tests : `seating.test.ts`, `story.test.ts`, `Seats.test.tsx` (places, fiches, cible au
     toucher), `TableStory.test.tsx` (arrivée, lecture relancée, retour, rangement, planques à viser
     ou à choisir) ; les 8 parties jouées à l'écran désignent leurs cibles en touchant les places.
+- ✅ 4.7 Temps de lire (retour du 2026-12-04) : **le joueur suivant valide pour passer au tour
+  suivant**. Moteur : étape `newTurn` / action `startTurn` (explosion, fin de protection et pioche
+  au moment où il valide ; Midi tombe avant, sans attendre) ; simulation identique à l'octet près.
+  Solo : un bot attend 3 s (`PACING.botTurnMs`) avant de commencer son tour ; moi, je touche
+  « Piocher ». La carte jouée reste sur la table jusqu'au passage du tour ; en fin de manche, le
+  bilan attend qu'elle ait été lue (2,5 s ou une tape). Non revérifié dans le navigateur.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -195,3 +201,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 4.3-4.4 | ✅ | ✅ 233/233 | ✅ 95 Ko (gzip) + SW | installable et hors connexion vérifiés dans Chrome (build servi sous `/midi-pile/`) ; aucun 404 |
 | 2026-12-04 | 4.5 | ✅ | ❌ puis ✅ sur GitHub Actions | ✅ | 1ᵉʳ déploiement : un test de 40 parties à 6 joueurs (5,5 s) dépassait le délai par défaut de Vitest (5 s) sur la machine de GitHub → délai porté à 30 s ; site publié vérifié (installable, hors connexion, partie jouée au toucher, 0 erreur) |
 | 2026-12-04 | 4.6 | ✅ | ✅ 251/251 | ✅ 97 Ko (gzip) + SW | Chrome au format téléphone (390 × 844 à 1 et 5 bots, 375 × 667 à 5 bots) : la table tient sans défilement, 0 erreur ; contre-épreuve : ordre des places, cible au toucher, rejeu à l'ouverture, carte rangée pendant que je me cache, suite ignorée pendant le départ → détectés ; publié par GitHub Actions et vérifié en ligne (partie à 3 bots jouée au toucher, 0 erreur) |
+| 2026-12-04 | 4.7 | ✅ | ✅ 256/256 | — | simulation 10 000 manches/table identique avant/après ; 8 parties jouées à l'écran avec « Piocher » ; pas de vérification dans Chrome (limite d'usage atteinte) |

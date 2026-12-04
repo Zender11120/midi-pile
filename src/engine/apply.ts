@@ -5,7 +5,7 @@ import { handleGuess, handlePlay } from './play.ts';
 import { handleReact } from './roles/duelist.ts';
 import { handleShoot } from './roles/gunslinger.ts';
 import { startRound } from './setup.ts';
-import { handleHide } from './turn.ts';
+import { handleHide, handleStartTurn } from './turn.ts';
 import type { Action, GameEvent, GameState } from './types.ts';
 import { cloneJson } from './util.ts';
 
@@ -24,6 +24,9 @@ export function applyActionInPlace(state: GameState, action: Action): GameEvent[
         throw new RuleError('wrong-step', 'La manche est déjà en cours.');
       }
       startRound(ctx);
+      break;
+    case 'startTurn':
+      handleStartTurn(ctx, action.seat);
       break;
     case 'play':
       handlePlay(ctx, action);

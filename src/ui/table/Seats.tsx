@@ -26,6 +26,7 @@ export function opponentsInOrder(view: PlayerView): PublicPlayer[] {
 export function actingSeats(view: PlayerView): Seat[] {
   const step = view.step;
   switch (step.kind) {
+    case 'newTurn':
     case 'play':
     case 'guess':
     case 'shoot':

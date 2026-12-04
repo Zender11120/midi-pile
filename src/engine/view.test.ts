@@ -67,7 +67,7 @@ describe('viewFor : non-fuite d’information', () => {
 
   it('couvre toutes les étapes de jeu dans l’échantillon', () => {
     const kinds = new Set(states.map((s) => s.step.kind));
-    expect(kinds).toEqual(new Set(['play', 'guess', 'shoot', 'duel', 'hide', 'newRound', 'gameOver']));
+    expect(kinds).toEqual(new Set(['newTurn', 'play', 'guess', 'shoot', 'duel', 'hide', 'newRound', 'gameOver']));
   });
 
   it('la vue d’un joueur est identique quoi qu’il arrive à l’information qui lui est cachée', () => {

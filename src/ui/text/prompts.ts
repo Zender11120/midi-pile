@@ -19,6 +19,8 @@ export function statusText(view: PlayerView, names: readonly string[]): string {
       return 'Fin de la manche.';
     case 'gameOver':
       return 'Partie terminée.';
+    case 'newTurn':
+      return step.seat === me ? 'À toi de jouer.' : `Au tour de ${nm(step.seat)}…`;
     case 'play':
       return step.seat === me ? 'À toi de jouer.' : `${nm(step.seat)} joue…`;
     case 'guess':

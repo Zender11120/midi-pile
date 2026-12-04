@@ -1,16 +1,17 @@
 // @vitest-environment happy-dom
 /**
  * La carte posée en grand sur la table : elle raconte chaque coup joué pendant que l'écran est
- * ouvert, reste le temps de lire, se range d'une tape, et revient quand une suite arrive.
+ * ouvert et reste jusqu'à ce que le tour passe ; elle se range d'une tape, et revient quand une
+ * suite arrive.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TABLE_STORY } from '../../config/ui.ts';
 import { applyAction } from '../../engine/apply.ts';
 import { CARD } from '../../engine/cards.ts';
-import { scenario } from '../../engine/testing.ts';
+import { run, scenario } from '../../engine/testing.ts';
 import type { GameEvent, GameState } from '../../engine/types.ts';
-import { viewFor } from '../../engine/view.ts';
+import { eventsFor, viewFor } from '../../engine/view.ts';
 import { cardLabel } from '../text/cards.ts';
 import { GameTable } from './GameTable.tsx';
 import { scriptedClient } from './testClient.ts';
@@ -34,8 +35,17 @@ function elapse(ms: number): void {
   });
 }
 
-/** Le temps qu'une carte reste sur la table sans nouvelle suite. */
+/** Le temps de lire, quand la carte ne peut pas attendre le tour suivant (planque, fin de manche). */
 const SHOWN = TABLE_STORY.enterMs + TABLE_STORY.holdMs;
+
+/** Bien plus que le temps de lire. */
+const LONG = 60_000;
+
+async function tap(element: HTMLElement): Promise<void> {
+  await act(async () => {
+    fireEvent.click(element);
+  });
+}
 
 function story(): HTMLElement | null {
   return screen.queryByRole('status', { name: 'Sur la table' });
@@ -63,20 +73,25 @@ describe('La carte posée sur la table', () => {
     expect(story()).toBeNull();
   });
 
-  it('pose en grand la carte jouée, avec le coup et ses suites, puis la range', () => {
+  it('pose en grand la carte jouée, avec le coup et ses suites, et la garde jusqu’à ce que le tour passe', () => {
     const { push } = show(theirTurn());
     push(J2_SHOOTS);
     const shown = story();
     if (shown === null) throw new Error('carte absente');
     expect(within(shown).getByText('Pistolero')).toBeDefined();
     expect(within(shown).getByText('J2 joue le Pistolero sur toi et nomme le Barman.')).toBeDefined();
-    // Le résultat du tir arrive : il s'ajoute sous la carte et relance le temps de lecture.
-    elapse(SHOWN - 100);
+    // Le résultat du tir arrive : il s'ajoute sous la carte.
     push([{ type: 'shotResult', shooter: 1, target: 0, outcome: 'miss' }]);
     expect(within(shown).getByText('Raté !')).toBeDefined();
-    elapse(SHOWN - 100);
+    // Rien ne la presse : elle reste tant que le tour n'est pas passé.
+    elapse(LONG);
     expect(story()).not.toBeNull();
-    elapse(100);
+    // J3 commence son tour : la carte rejoint la défausse de J2.
+    push([
+      { type: 'hidden', seat: 1 },
+      { type: 'turnStarted', seat: 2, turn: 3 },
+    ]);
+    elapse(TABLE_STORY.enterMs);
     expect(story()).toBeNull();
   });
 
@@ -97,18 +112,16 @@ describe('La carte posée sur la table', () => {
   it('revient au milieu de la rue si une suite arrive pendant son départ', () => {
     const { push } = show(theirTurn());
     push(J2_SHOOTS);
-    // Le temps de lecture est écoulé : la carte part…
+    // Une tape : la carte part…
     act(() => {
-      vi.advanceTimersByTime(SHOWN);
+      fireEvent.click(story() ?? document.body);
     });
     expect(story()?.className).toContain('is-leaving');
-    // … mais le résultat du tir arrive avant qu'elle soit rangée : elle revient le raconter.
+    // … mais le résultat du tir arrive avant qu'elle soit rangée : elle revient le raconter, et reste.
     push([{ type: 'shotResult', shooter: 1, target: 0, outcome: 'miss' }]);
     expect(story()?.className).not.toContain('is-leaving');
-    elapse(SHOWN - 1);
+    elapse(LONG);
     expect(within(story() ?? document.body).getByText('Raté !')).toBeDefined();
-    elapse(1);
-    expect(story()).toBeNull();
   });
 
   it('se range sans attendre quand je dois viser des planques', async () => {
@@ -124,7 +137,7 @@ describe('La carte posée sur la table', () => {
     expect(story()).toBeNull();
   });
 
-  it('reste lisible pendant que je choisis ma planque', () => {
+  it('pendant que je choisis ma planque : reste le temps de lire, puis libère la rue', () => {
     const played = applyAction(
       scenario({ players: 4, hands: [[CARD.barman, CARD.tracker], [CARD.loot], [CARD.tracker], [CARD.undertaker]] }),
       { type: 'play', seat: 0, card: CARD.barman, cells: [1, 2, 3] },
@@ -137,6 +150,40 @@ describe('La carte posée sur la table', () => {
     expect(within(shown ?? document.body).getByText('Tu joues le Barman et sers une tournée.')).toBeDefined();
     elapse(SHOWN);
     expect(story()).toBeNull();
+  });
+
+  it('quand le tour m’est passé, attend que je pioche', async () => {
+    const before = scenario({ players: 3, current: 2, hands: [[CARD.barman], [CARD.tracker], [CARD.undertaker, CARD.tracker]] });
+    const passed = run(before, { type: 'play', seat: 2, card: CARD.undertaker }, { type: 'hide', seat: 2, cell: 1 });
+    expect(passed.state.step).toEqual({ kind: 'newTurn', seat: 0 });
+    const { push, sent } = show(before);
+    push(eventsFor(passed.events, 0), viewFor(passed.state, 0));
+    expect(within(story() ?? document.body).getByText('J3 joue le Croque-mort : intouchable jusqu’à son prochain tour.')).toBeDefined();
+    expect(screen.getByText('Pioche quand tu veux pour commencer ton tour.')).toBeDefined();
+    elapse(LONG);
+    expect(story()).not.toBeNull();
+    await tap(screen.getByRole('button', { name: 'Piocher' }));
+    expect(sent).toEqual([{ type: 'startTurn', seat: 0 }]);
+    const started = run(passed.state, { type: 'startTurn', seat: 0 });
+    push(eventsFor(started.events, 0), viewFor(started.state, 0));
+    elapse(TABLE_STORY.enterMs);
+    expect(story()).toBeNull();
+    expect(screen.getByText('Choisis la carte à jouer.')).toBeDefined();
+  });
+
+  it('quand la manche finit sur ce coup : le temps de lire, puis le bilan', () => {
+    const before = scenario({ players: 2, current: 1, hands: [[CARD.barman], [CARD.loot, CARD.tracker]] });
+    const ended = applyAction(before, { type: 'play', seat: 1, card: CARD.loot });
+    expect(ended.state.step.kind).toBe('newRound');
+    const { push } = show(before);
+    push(eventsFor(ended.events, 0), viewFor(ended.state, 0));
+    expect(within(story() ?? document.body).getByText('J2 joue le Magot !')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Manche suivante' })).toBeNull();
+    elapse(SHOWN - 1);
+    expect(story()).not.toBeNull();
+    elapse(1);
+    expect(story()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Manche suivante' })).toBeDefined();
   });
 
   it('raconte l’explosion d’une dynamite', () => {

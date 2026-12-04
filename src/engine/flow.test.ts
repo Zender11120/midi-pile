@@ -10,23 +10,33 @@ function round(state: { round: RoundState | null }): RoundState {
 }
 
 describe('déroulé du tour', () => {
-  it('après la planque, la main passe au joueur suivant, qui pioche', () => {
+  it('après la planque, le tour passe au joueur suivant, qui le commence quand il veut, puis pioche', () => {
     const state = scenario({ players: 3, hands: [[6, 8], [5], [7]], current: 0, deck: [2, 3] });
-    const { state: after, events } = run(state, { type: 'play', seat: 0, card: 6 }, { type: 'hide', seat: 0, cell: 4 });
-    expect(round(after).hideouts[0]).toBe(4);
-    expect(round(after).current).toBe(1);
-    expect(round(after).hands[1]).toEqual([5, 3]);
-    expect(round(after).deck).toEqual([2]);
-    expect(after.step).toEqual({ kind: 'play', seat: 1 });
+    const { state: passed, events } = run(state, { type: 'play', seat: 0, card: 6 }, { type: 'hide', seat: 0, cell: 4 });
+    expect(round(passed).hideouts[0]).toBe(4);
     expect(firstEvent(events, 'hideoutChosen')?.to).toEqual([0]);
     expect(firstEvent(events, 'hidden')?.to).toBeUndefined();
-    expect(firstEvent(events, 'drewCard')).toMatchObject({ seat: 1, card: 3, to: [1] });
+    // Le tour est passé à J2, mais rien ne bouge tant qu'il ne l'a pas commencé.
+    expect(round(passed).current).toBe(1);
+    expect(passed.step).toEqual({ kind: 'newTurn', seat: 1 });
+    expect(round(passed).hands[1]).toEqual([5]);
+    expect(eventsOfType(events, 'turnStarted')).toHaveLength(0);
+    expect(() => applyAction(passed, { type: 'startTurn', seat: 2 })).toThrow(/pas à toi/);
+    expect(() => applyAction(passed, { type: 'play', seat: 1, card: 5 })).toThrow(RuleError);
+
+    const { state: after, events: started } = run(passed, { type: 'startTurn', seat: 1 });
+    expect(round(after).hands[1]).toEqual([5, 3]);
+    expect(round(after).deck).toEqual([2]);
+    expect(round(after).turn).toBe(2);
+    expect(after.step).toEqual({ kind: 'play', seat: 1 });
+    expect(firstEvent(started, 'turnStarted')).toMatchObject({ seat: 1, turn: 2 });
+    expect(firstEvent(started, 'drewCard')).toMatchObject({ seat: 1, card: 3, to: [1] });
   });
 
   it('saute les joueurs éliminés', () => {
     const state = scenario({ players: 4, hands: [[6, 8], [], [7], [5]], alive: [true, false, true, true], current: 0 });
     const { state: after } = run(state, { type: 'play', seat: 0, card: 6 }, { type: 'hide', seat: 0, cell: 0 });
-    expect(after.step).toEqual({ kind: 'play', seat: 2 });
+    expect(after.step).toEqual({ kind: 'newTurn', seat: 2 });
   });
 
   it('refuse une action hors de son tour, une carte absente ou une planque inexistante', () => {
@@ -34,6 +44,7 @@ describe('déroulé du tour', () => {
     expect(() => applyAction(state, { type: 'play', seat: 1, card: 5 })).toThrow(RuleError);
     expect(() => applyAction(state, { type: 'play', seat: 0, card: 3, cells: [0, 1, 2] })).toThrow(/pas cette carte/);
     expect(() => applyAction(state, { type: 'hide', seat: 0, cell: 1 })).toThrow(RuleError);
+    expect(() => applyAction(state, { type: 'startTurn', seat: 0 })).toThrow(RuleError);
     const hiding = applyAction(state, { type: 'play', seat: 0, card: 6 }).state;
     expect(() => applyAction(hiding, { type: 'hide', seat: 0, cell: 6 })).toThrow(/n’existe pas/);
     expect(() => applyAction(hiding, { type: 'hide', seat: 0, cell: 1.5 })).toThrow(RuleError);
@@ -54,7 +65,7 @@ describe('déroulé du tour', () => {
 });
 
 describe('fin de manche à Midi', () => {
-  it('se déclenche quand la pioche est vide au début d’un tour : la plus haute valeur gagne 3 pépites', () => {
+  it('se déclenche quand la pioche est vide au début d’un tour, sans attendre le joueur suivant : la plus haute valeur gagne 3 pépites', () => {
     const state = scenario({ players: 3, hands: [[6, 2], [5], [7]], current: 0, deck: [] });
     const { state: after, events } = run(state, { type: 'play', seat: 0, card: 6 }, { type: 'hide', seat: 0, cell: 0 });
     const ended = firstEvent(events, 'roundEnded');

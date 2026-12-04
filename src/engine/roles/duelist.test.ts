@@ -57,8 +57,8 @@ describe('7 : Duelliste', () => {
     const { state, events } = duel(4, 2, 6, 0, [time(200), time(300)]);
     expect(loser(events)).toBe(0);
     expect(state.round?.alive).toEqual([false, true, true, true]);
-    // Le duelliste éliminé ne choisit pas de planque : la main passe.
-    expect(state.step).toEqual({ kind: 'play', seat: 1 });
+    // Le duelliste éliminé ne choisit pas de planque : le tour passe.
+    expect(state.step).toEqual({ kind: 'newTurn', seat: 1 });
   });
 
   it('annonce juste : −60 ms de bonus pour le duelliste', () => {

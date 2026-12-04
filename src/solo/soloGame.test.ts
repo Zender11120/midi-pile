@@ -119,7 +119,7 @@ describe('partie solo', () => {
     expect(restored.save()).toEqual(original.save());
   });
 
-  it('laisse le temps de lire chaque coup des bots, et « passer » les fait jouer tout de suite', async () => {
+  it('laisse le temps de lire : un bot attend avant de commencer son tour, puis avant chaque coup ; « passer » les fait jouer tout de suite', async () => {
     const clock = manualTimer();
     const changes: number[] = [];
     // Graine choisie pour que les bots commencent (sinon on joue d'abord un coup).
@@ -130,13 +130,17 @@ describe('partie solo', () => {
       else candidate.dispose();
     }
     game.subscribe(() => changes.push(game?.getSnapshot().log.length ?? 0));
+    // Le bot à qui passe le tour le commence après un temps de lecture…
     expect(clock.pending.size).toBe(1);
-    expect([...clock.pending.values()][0]?.ms).toBe(PACING.botPlayMs);
-    // Un coup de bot par rappel : la vue change à chaque fois.
+    expect([...clock.pending.values()][0]?.ms).toBe(PACING.botTurnMs);
     const before = game.getSnapshot();
+    expect(before.view.step.kind).toBe('newTurn');
+    // … puis joue sa carte un peu plus tard. Une action de bot par rappel : la vue change à chaque fois.
     clock.fire();
     expect(game.getSnapshot()).not.toBe(before);
+    expect(game.getSnapshot().view.step.kind).toBe('play');
     expect(changes).toHaveLength(1);
+    expect([...clock.pending.values()][0]?.ms).toBe(PACING.botPlayMs);
     // Passer : les bots jouent jusqu'à la décision du joueur, sans minuterie restante.
     game.skip();
     expect(game.getSnapshot().pending).toBe(false);
@@ -154,8 +158,31 @@ describe('partie solo', () => {
     expect(clock.pending.size).toBe(0);
   });
 
+  it('attend que je commence mon tour, sans minuterie', async () => {
+    const clock = manualTimer();
+    const game = createSoloGame(newSoloSave({ bots: 2, duelMode: 'raw' }, 'refus'), { timer: clock.timer });
+    game.skip();
+    expect(game.getSnapshot().view.step).toEqual({ kind: 'newTurn', seat: HUMAN_SEAT });
+    expect(game.getSnapshot().pending).toBe(false);
+    expect(clock.pending.size).toBe(0);
+    await game.send({ type: 'startTurn', seat: HUMAN_SEAT });
+    expect(game.getSnapshot().view.step).toEqual({ kind: 'play', seat: HUMAN_SEAT });
+    expect(game.getSnapshot().view.hand).toHaveLength(2);
+    expect(clock.pending.size).toBe(0);
+    game.dispose();
+  });
+
   it('refuse une action illégale ou pour une autre place, sans rien changer', async () => {
     const game = createSoloGame(newSoloSave({ bots: 2, duelMode: 'raw' }, 'refus'), { pace: 'instant' });
+    // Le tour m'est passé : je dois d'abord le commencer.
+    const waiting = game.getSnapshot();
+    expect(waiting.view.step).toEqual({ kind: 'newTurn', seat: HUMAN_SEAT });
+    await expect(game.send({ type: 'play', seat: HUMAN_SEAT, card: waiting.view.hand[0] ?? 0 })).rejects.toMatchObject({
+      code: 'wrong-step',
+    });
+    await expect(game.send({ type: 'startTurn', seat: 1 })).rejects.toBeInstanceOf(RuleError);
+    expect(game.getSnapshot()).toBe(waiting);
+    await game.send({ type: 'startTurn', seat: HUMAN_SEAT });
     const before = game.getSnapshot();
     const step = before.view.step;
     expect(step.kind).toBe('play');

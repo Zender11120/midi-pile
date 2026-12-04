@@ -6,13 +6,20 @@ import { eventsFor, viewFor } from '../engine/view.ts';
 import { beliefOf, normalCdf, unseenCounts } from './beliefs.ts';
 import { createBotMemory, observe, type BotMemory } from './memory.ts';
 
-/** Applique les actions une à une ; le bot observe chaque fois ses événements et sa vue. */
+/**
+ * Applique les actions une à une ; le bot observe chaque fois ses événements et sa vue. Quand le
+ * tour vient de passer, son nouveau joueur le commence d'abord, comme en partie.
+ */
 function play(state: GameState, mem: BotMemory, ...actions: Action[]): GameState {
   let current = state;
-  for (const action of actions) {
+  const apply = (action: Action) => {
     const result = run(current, action);
     current = result.state;
     observe(mem, eventsFor(result.events, mem.seat), viewFor(current, mem.seat));
+  };
+  for (const action of actions) {
+    if (current.step.kind === 'newTurn' && action.type !== 'startTurn') apply({ type: 'startTurn', seat: current.step.seat });
+    apply(action);
   }
   return current;
 }
@@ -119,7 +126,8 @@ describe('mémoire des bots : planques, contrats, ma carte exposée', () => {
       { type: 'play', seat: 1, card: 5, cells: [3, 4, 5] },
       { type: 'hide', seat: 1, cell: 1 },
       { type: 'play', seat: 2, card: 5, cells: [3, 4, 5] },
-      { type: 'hide', seat: 2, cell: 3 }, // tour de J1 : sa dynamite explose
+      { type: 'hide', seat: 2, cell: 3 },
+      { type: 'startTurn', seat: 0 }, // J1 commence son tour : sa dynamite explose
     );
     expect(mem.possibleCells[1]).toEqual([0, 1, 2]);
     expect(mem.possibleCells[0]).toEqual([0, 1, 2, 3, 4, 5]);

@@ -52,20 +52,25 @@ describe('createGame', () => {
 
 describe('mise en place d’une manche', () => {
   for (const n of [2, 3, 4, 5, 6]) {
-    it(`à ${n} joueurs : retire les cartes prévues, distribue 1 carte et fait piocher le premier joueur`, () => {
+    it(`à ${n} joueurs : retire les cartes prévues, distribue 1 carte, puis le premier joueur commence son tour et pioche`, () => {
       const table = tableSetup(n);
       const { state, events } = applyAction(createGame({ players: players(n) }, `mise-${n}`), { type: 'startRound' });
       const r = state.round as RoundState;
       expect(r.setAside).not.toBeNull();
       expect(r.faceUp).toHaveLength(n === 2 ? 3 : 0);
-      r.hands.forEach((hand, seat) => expect(hand).toHaveLength(seat === r.starter ? 2 : 1));
-      expect(r.deck).toHaveLength(deckSize(table) - 1 - table.removedFaceUp - n - 1);
+      r.hands.forEach((hand) => expect(hand).toHaveLength(1));
+      expect(r.deck).toHaveLength(deckSize(table) - 1 - table.removedFaceUp - n);
       expect(allCards(r)).toEqual(buildDeck(table));
       r.hideouts.forEach((cell) => {
         expect(cell).toBeGreaterThanOrEqual(0);
         expect(cell).toBeLessThan(table.hideouts);
       });
-      expect(state.step).toEqual({ kind: 'play', seat: r.starter });
+      // Le premier joueur commence son tour quand il veut : il pioche alors sa deuxième carte.
+      expect(state.step).toEqual({ kind: 'newTurn', seat: r.starter });
+      const begun = applyAction(state, { type: 'startTurn', seat: r.starter }).state;
+      expect(begun.round?.hands[r.starter]).toHaveLength(2);
+      expect(begun.round?.deck).toHaveLength(r.deck.length - 1);
+      expect(begun.step).toEqual({ kind: 'play', seat: r.starter });
 
       const roundStarted = firstEvent(events, 'roundStarted');
       expect(roundStarted?.to).toBeUndefined();

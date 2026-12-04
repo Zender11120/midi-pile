@@ -97,6 +97,8 @@ function Hand({ view, interaction, draft, onDraft, info, onInfo }: PlayPanelProp
 function promptText({ view, names, interaction, draft }: PlayPanelProps): string | null {
   const nm = (seat: Seat) => names[seat] ?? `Joueur ${seat + 1}`;
   switch (interaction.kind) {
+    case 'startTurn':
+      return 'Pioche quand tu veux pour commencer ton tour.';
     case 'card':
       return 'Choisis la carte à jouer.';
     case 'mode':
@@ -118,9 +120,20 @@ function promptText({ view, names, interaction, draft }: PlayPanelProps): string
   }
 }
 
-/** Les réponses possibles : mode, carte nommée, bouton de confirmation (les cibles se touchent sur la table). */
+/**
+ * Les réponses possibles : piocher, mode, carte nommée, bouton de confirmation (les cibles se
+ * touchent sur la table).
+ */
 function Choices({ view, interaction, draft, onDraft, onSend }: PlayPanelProps) {
   switch (interaction.kind) {
+    case 'startTurn':
+      return (
+        <div className="choices">
+          <button type="button" className="button button--primary" onClick={() => onSend(interaction.action)}>
+            Piocher
+          </button>
+        </div>
+      );
     case 'mode': {
       const candidates = view.players.filter((p) => p.seat !== view.seat && p.alive && !p.protected).length;
       const look = Math.max(1, trackerLookCount(candidates));

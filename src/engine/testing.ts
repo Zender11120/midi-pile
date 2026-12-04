@@ -117,6 +117,8 @@ export function randomAction(view: PlayerView, rng: RngState): Action {
   const table = view.table;
   const cells = (k: number) => sampleDistinct(rng, range(table.hideouts), k);
   switch (step.kind) {
+    case 'newTurn':
+      return { type: 'startTurn', seat: me };
     case 'play': {
       const nonLoot = view.hand.filter((c) => c !== CARD.loot);
       const card = nonLoot.length > 0 && nextFloat(rng) < 0.97 ? pickOne(rng, nonLoot) : pickOne(rng, view.hand);

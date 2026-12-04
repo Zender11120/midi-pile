@@ -411,6 +411,9 @@ export function decide(mem: BotMemory, view: PlayerView): Action {
   const me = view.seat;
   const step = view.step;
   switch (step.kind) {
+    // Commencer son tour : rien à décider (en solo, le bot attend un peu pour laisser lire).
+    case 'newTurn':
+      return { type: 'startTurn', seat: me };
     case 'play':
       return choosePlay(situation(view, mem));
     case 'guess': {

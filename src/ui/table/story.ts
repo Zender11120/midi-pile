@@ -14,6 +14,12 @@ export interface StoryLine {
   tone: Tone;
 }
 
+/**
+ * Où en est l'histoire : `open` tant que le tour n'est pas passé ; `turn` quand le joueur suivant a
+ * commencé son tour ; `round` quand la manche (ou la partie) s'est terminée sur ce coup.
+ */
+export type StoryEnd = 'open' | 'turn' | 'round';
+
 export interface Story {
   /** Entrée du journal qui ouvre l'histoire : elle l'identifie. */
   id: number;
@@ -24,12 +30,15 @@ export interface Story {
   card: Card;
   /** La phrase du coup, puis ses suites les plus récentes. */
   lines: StoryLine[];
+  end: StoryEnd;
 }
 
 /** Lignes racontées sous la carte, au plus (le journal garde tout). */
 export const STORY_MAX_LINES = 4;
 
 /** Ce qui clôt une histoire : un autre coup, un nouveau tour, la fin de la manche. */
+const ROUND_OVER: ReadonlySet<EventType> = new Set<EventType>(['roundStarted', 'roundEnded', 'gameEnded']);
+
 const BOUNDARY: ReadonlySet<EventType> = new Set<EventType>([
   'played',
   'dynamiteExploded',
@@ -68,9 +77,14 @@ export function latestStory(log: readonly LogEntry[], me: Seat, names: readonly 
     const e = entry.event;
     if (e.type !== 'played' && e.type !== 'dynamiteExploded') continue;
     const follow: StoryLine[] = [];
+    let end: StoryEnd = 'open';
     for (let j = i + 1; j < log.length; j++) {
       const next = log[j];
-      if (next === undefined || BOUNDARY.has(next.event.type)) break;
+      if (next === undefined) break;
+      if (BOUNDARY.has(next.event.type)) {
+        end = ROUND_OVER.has(next.event.type) ? 'round' : 'turn';
+        break;
+      }
       if (UNTOLD.has(next.event.type)) continue;
       const line = describeEvent(next.event, me, names);
       if (line !== null) follow.push({ id: next.id, ...line });
@@ -79,8 +93,8 @@ export function latestStory(log: readonly LogEntry[], me: Seat, names: readonly 
     const kept = follow.slice(-(STORY_MAX_LINES - 1));
     const lines = head === null ? kept : [{ id: entry.id, ...head }, ...kept];
     return e.type === 'played'
-      ? { id: entry.id, kind: 'card', seat: e.seat, card: e.card, lines }
-      : { id: entry.id, kind: 'boom', seat: e.owner, card: CARD.dynamiter, lines };
+      ? { id: entry.id, kind: 'card', seat: e.seat, card: e.card, lines, end }
+      : { id: entry.id, kind: 'boom', seat: e.owner, card: CARD.dynamiter, lines, end };
   }
   return null;
 }

@@ -19,7 +19,7 @@ describe('ce que la table raconte', () => {
     expect(latestStory(log, 0, NAMES)).toBeNull();
   });
 
-  it('la dernière carte jouée, avec ses suites jusqu’au tour suivant', () => {
+  it('la dernière carte jouée, avec ses suites jusqu’au tour suivant, qui la clôt', () => {
     const log = logOf([
       { type: 'turnStarted', seat: 2, turn: 1 },
       { type: 'played', seat: 2, card: CARD.barman },
@@ -39,7 +39,10 @@ describe('ce que la table raconte', () => {
         { id: 4, text: 'Doc joue le Pistolero sur toi et nomme le Barman.', tone: 'info' },
         { id: 5, text: 'Raté !', tone: 'good' },
       ],
+      end: 'turn',
     });
+    // Tant que le tour suivant n'a pas commencé, l'histoire reste ouverte.
+    expect(latestStory(log.slice(0, 6), 0, NAMES)?.end).toBe('open');
   });
 
   it('la dynamite qui explose au début d’un tour', () => {
@@ -64,7 +67,21 @@ describe('ce que la table raconte', () => {
         { id: 5, text: 'Kid défausse le Duelliste (7) à cause de la dynamite.', tone: 'info' },
         // La repioche de Kid (6) reste dans le journal : sa défausse suffit.
       ],
+      end: 'open',
     });
+  });
+
+  it('sait quand la manche s’est terminée sur ce coup', () => {
+    const log = logOf([
+      { type: 'played', seat: 1, card: CARD.loot },
+      { type: 'eliminated', seat: 1, cause: 'loot', revealed: [CARD.barman] },
+      {
+        type: 'roundEnded',
+        result: { number: 1, reason: 'lastStanding', winners: [0], capture: false, outlawHolder: null, hands: [[4], [], []], contracts: [] },
+        nuggets: [3, 0, 0],
+      },
+    ]);
+    expect(latestStory(log, 0, NAMES)?.end).toBe('round');
   });
 
   it('garde la phrase du coup et ses dernières suites', () => {

@@ -5,7 +5,8 @@ import type { Action } from '../types.ts';
 
 /**
  * Le poseur est J2 (place 1) : sa dynamite explose au début de son tour, juste après que J1
- * (place 0) a joué un Hors-la-loi sans effet notable puis choisi sa planque.
+ * (place 0) a joué un Hors-la-loi sans effet notable puis choisi sa planque, quand J2 commence
+ * son tour (sauf si Midi tombe avant).
  */
 function explosionSetup(overrides: Partial<Scenario>, j1Cell: number) {
   const state = scenario({
@@ -20,7 +21,10 @@ function explosionSetup(overrides: Partial<Scenario>, j1Cell: number) {
     { type: 'play', seat: 0, card: 0, target: 1 },
     { type: 'hide', seat: 0, cell: j1Cell },
   ];
-  return run(state, ...actions);
+  const passed = run(state, ...actions);
+  if (passed.state.step.kind !== 'newTurn') return passed;
+  const started = run(passed.state, { type: 'startTurn', seat: 1 });
+  return { state: started.state, events: [...passed.events, ...started.events] };
 }
 
 describe('3 : Poseur de dynamite', () => {
@@ -38,6 +42,14 @@ describe('3 : Poseur de dynamite', () => {
     expect(() => applyAction(state, { type: 'play', seat: 0, card: 3, cells: [0, 1, 1] })).toThrow(/différentes/);
     expect(() => applyAction(state, { type: 'play', seat: 0, card: 3, cells: [0, 1, 8] })).toThrow(/n’existe pas/);
     expect(() => applyAction(state, { type: 'play', seat: 0, card: 3, cells: [5, 6, 7] })).not.toThrow();
+  });
+
+  it('n’explose pas avant que le poseur commence son tour', () => {
+    const state = scenario({ players: 3, hands: [[0, 5], [7], [8]], current: 0, hideouts: [5, 4, 2], dynamites: [{ owner: 1, cells: [0, 1, 2] }] });
+    const { state: passed, events } = run(state, { type: 'play', seat: 0, card: 0, target: 1 }, { type: 'hide', seat: 0, cell: 1 });
+    expect(passed.step).toEqual({ kind: 'newTurn', seat: 1 });
+    expect(eventsOfType(events, 'dynamiteExploded')).toHaveLength(0);
+    expect(passed.round?.dynamites).toHaveLength(1);
   });
 
   it('explose au début du prochain tour du poseur : chaque autre joueur caché dans la zone défausse et repioche', () => {
