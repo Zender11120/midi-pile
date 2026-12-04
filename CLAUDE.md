@@ -37,8 +37,10 @@ Suivi de l'avancement : `PROGRESS.md` (à mettre à jour à chaque commit).
 | `npm run typecheck` | `tsc` sur l'appli + `tsc` sur le moteur (sans DOM ni Node) |
 | `npm test` | Vitest (environnement `node` par défaut ; `happy-dom` pour les fichiers UI) |
 | `npm run check` | typecheck + tests |
-| `npm run build` | typecheck + build de production |
+| `npm run build` | typecheck + build de production (`dist/`, sous `/midi-pile/`) |
+| `npm run preview` | sert le build de production en local (sous `/midi-pile/`) |
 | `npm run sim` | simulation bots contre bots (`node scripts/sim.ts`, Node ≥ 22.18 exécute le TS) |
+| `npm run icons` | régénère les icônes PNG et le favicon depuis `public/icon.svg` (à commiter) |
 
 ## Architecture
 
@@ -55,7 +57,13 @@ src/solo/               partie locale : état complet + bots, n'expose que viewF
 src/online/             client Supabase (étape 5), même interface que solo
 scripts/sim.ts          simulation sans interface (Midi, cartes de départ, places à table)
 supabase/               schéma SQL, RLS, Edge Functions (le moteur y tourne côté serveur)
+public/                 icône dessinée maison (icon.svg) et ses PNG générés
+.github/workflows/      déploiement : vérification + build + GitHub Pages à chaque push sur main
 ```
+
+- PWA : `vite-plugin-pwa` (manifeste, service worker `autoUpdate`, tout le jeu en cache : le solo
+  marche hors connexion). Base `/midi-pile/` au build et en preview, `/` en développement ; routes
+  en `#/…`, donc aucune page 404 à gérer sur GitHub Pages.
 
 - API du moteur : `createGame(config, seed) → state` ; `applyAction(state, action) → { state, events }` ;
   `viewFor(state, playerId)` masque l'information cachée. Déterministe (générateur à graine dont

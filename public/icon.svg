@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Midi pile : un soleil-horloge qui marque midi. Dessin maison. -->
+  <rect width="512" height="512" rx="96" fill="#3b2414"/>
+  <circle cx="256" cy="256" r="200" fill="#4b2e19"/>
+  <g stroke="#e0a81e" stroke-width="16" stroke-linecap="round">
+    <line x1="256" y1="68" x2="256" y2="96"/>
+    <line x1="256" y1="416" x2="256" y2="444"/>
+    <line x1="68" y1="256" x2="96" y2="256"/>
+    <line x1="416" y1="256" x2="444" y2="256"/>
+    <line x1="123" y1="123" x2="143" y2="143"/>
+    <line x1="369" y1="143" x2="389" y2="123"/>
+    <line x1="123" y1="389" x2="143" y2="369"/>
+    <line x1="369" y1="369" x2="389" y2="389"/>
+  </g>
+  <circle cx="256" cy="256" r="138" fill="#e0a81e" stroke="#fff3dc" stroke-width="10"/>
+  <g fill="#3b2414">
+    <rect x="248" y="132" width="16" height="26" rx="5"/>
+    <rect x="354" y="248" width="26" height="16" rx="5"/>
+    <rect x="248" y="354" width="16" height="26" rx="5"/>
+    <rect x="132" y="248" width="26" height="16" rx="5"/>
+    <path d="M240 258 L251 176 Q256 166 261 176 L272 258 Z"/>
+  </g>
+  <circle cx="256" cy="256" r="20" fill="#b5452a" stroke="#fff3dc" stroke-width="6"/>
+</svg>

@@ -11,6 +11,10 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
 - **Avant le premier envoi sur GitHub (étape 4)** : les commits portent l'adresse e-mail personnelle
   de l'utilisateur ; un dépôt public la rendrait visible. Lui demander s'il préfère l'adresse
   « noreply » de GitHub (réécriture de l'auteur des commits) ou s'il accepte de la publier.
+- **`npm audit` : 4 alertes « modérées »** dans les outils de build de la PWA (`glob` et
+  `minimatch`, tirés par `workbox-build`). Ils ne tournent qu'au build, sur nos propres fichiers,
+  et rien n'en part dans le jeu publié. Le correctif proposé revient à une version de
+  `vite-plugin-pwa` incompatible avec Vite 8. On attend une mise à jour de `workbox-build`.
 
 ## Étape 0 : socle
 
@@ -119,7 +123,18 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   (`minigames/QuickDraw.test.tsx`) : signal sur une image, mesure à l'horodatage de l'événement,
   repli si l'horloge diffère, faux départ, une seule réponse, plafond de 5 s, vibration, minuteries
   arrêtées à la fermeture.
-- ⏳ Build PWA + création du dépôt public + déploiement GitHub Pages pour test sur téléphone.
+- ✅ 4.3 PWA : `vite-plugin-pwa` (manifeste en français, portrait, couleurs du jeu ; service worker
+  `autoUpdate` : la nouvelle version sert au lancement suivant, jamais de rechargement en pleine
+  partie ; tout le jeu en cache). Icône dessinée maison (`public/icon.svg`, horloge-soleil à midi),
+  PNG et favicon générés par `npm run icons` (`@vite-pwa/assets-generator`). Base `/midi-pile/`.
+  Vérifié dans Chrome sur le build servi en local : manifeste sans erreur, service worker actif,
+  **installable** (diagnostic de Chrome vide), partie solo lancée **hors connexion**, plus aucune
+  erreur 404 ni message en console.
+- ✅ 4.4 README (jouer, installer sur Android / iPhone, limites connues dont l'absence d'anti-triche
+  sur le temps de réaction) ; déploiement par GitHub Actions (`.github/workflows/deploy.yml` :
+  `npm ci`, `npm run check`, `npm run build`, publication sur Pages à chaque push sur `main`).
+- ⏳ 4.5 Création du dépôt public `midi-pile`, premier envoi, activation de Pages, essai du site
+  publié.
 - ⏸ Validation 2 (et questions propres au multijoueur).
 
 ## Étape 5 : multijoueur
@@ -149,5 +164,6 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 1.8 | ✅ | ✅ 121/121 | — | contre-épreuve : poids de la carte et bonus d'annonce cassés → détectés |
 | 2026-12-04 | 1.9 | ✅ | ✅ 137/137 (5 s) | — | contre-épreuve : 2 fuites injectées dans `viewFor` → détectées |
 | 2026-12-04 | 2.1-2.2 | ✅ | ✅ 166/166 | — | contre-épreuve : bot qui joue le Magot, échange du Tricheur oublié → détectés ; `npm run sim` complet OK |
-| 2026-12-04 | 4.1-4.2 | ✅ | ✅ 233/233 | — | contre-épreuve : temps mesuré à `performance.now()` au lieu de l'événement, fermeture sur le « click » fantôme, envoi une tape trop tard → détectés |
 | 2026-12-04 | 3 | ✅ | ✅ 214/214 | ✅ 94 Ko (gzip) | 10 parties solo complètes (1 à 5 bots) ; 8 parties jouées entièrement à l'écran, toutes les sortes de coups saisies ; contre-épreuve : fuite d'événements privés dans le journal et Pisteur limité à 1 cible → détectés |
+| 2026-12-04 | 4.1-4.2 | ✅ | ✅ 233/233 | — | contre-épreuve : temps mesuré à `performance.now()` au lieu de l'événement, fermeture sur le « click » fantôme, envoi une tape trop tard → détectés |
+| 2026-12-04 | 4.3-4.4 | ✅ | ✅ 233/233 | ✅ 95 Ko (gzip) + SW | installable et hors connexion vérifiés dans Chrome (build servi sous `/midi-pile/`) ; aucun 404 |
