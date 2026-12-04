@@ -8,9 +8,9 @@ Légende : ✅ fait · 🔄 en cours · ⏳ à faire · ⛔ bloqué · ⏸ point
   2026-12-04 : on garde les bots écrits d'après les règles, le calibrage du jeu viendra plus tard.
 - **Magot lourd** : les bots exploitent cette règle cachée (elle fait partie des règles données).
   À rediscuter si l'utilisateur préfère des bots qui l'ignorent.
-- **Avant le premier envoi sur GitHub (étape 4)** : les commits portent l'adresse e-mail personnelle
-  de l'utilisateur ; un dépôt public la rendrait visible. Lui demander s'il préfère l'adresse
-  « noreply » de GitHub (réécriture de l'auteur des commits) ou s'il accepte de la publier.
+- ✅ **Adresse des commits** (réglé le 2026-12-04, choix de l'utilisateur) : adresse « noreply » de
+  GitHub, nom gardé. Les 12 premiers commits ont été réécrits avant le premier envoi (contenu et
+  dates inchangés) ; l'adresse est fixée dans la configuration git locale du dépôt.
 - **`npm audit` : 4 alertes « modérées »** dans les outils de build de la PWA (`glob` et
   `minimatch`, tirés par `workbox-build`). Ils ne tournent qu'au build, sur nos propres fichiers,
   et rien n'en part dans le jeu publié. Le correctif proposé revient à une version de
@@ -133,9 +133,12 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 - ✅ 4.4 README (jouer, installer sur Android / iPhone, limites connues dont l'absence d'anti-triche
   sur le temps de réaction) ; déploiement par GitHub Actions (`.github/workflows/deploy.yml` :
   `npm ci`, `npm run check`, `npm run build`, publication sur Pages à chaque push sur `main`).
-- ⏳ 4.5 Création du dépôt public `midi-pile`, premier envoi, activation de Pages, essai du site
-  publié.
-- ⏸ Validation 2 (et questions propres au multijoueur).
+- ✅ 4.5 Dépôt public <https://github.com/Zender11120/midi-pile>, Pages activé (source : GitHub
+  Actions), site publié : **<https://zender11120.github.io/midi-pile/>**. Vérifié en ligne dans
+  Chrome au format téléphone (390 × 844, tactile) : installable, hors connexion, partie à 5 joueurs
+  jouée avec de vraies tapes (planques, Dégainé et son résultat, fin de manche, journal, règles),
+  aucune erreur. Reste l'essai sur un vrai téléphone (vibration Android, installation sur iPhone).
+- ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
 
@@ -148,9 +151,10 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 
 ## Étape 6 : finition
 
-- ⏳ PWA installable (manifest, icônes maison, solo hors ligne).
-- ⏳ Déploiement automatique GitHub Actions → Pages.
-- ⏳ README : projet Supabase gratuit, variables d'environnement, limites connues.
+- ✅ PWA installable (manifest, icônes maison, solo hors ligne) : fait dès l'étape 4 (4.3).
+- ✅ Déploiement automatique GitHub Actions → Pages : fait dès l'étape 4 (4.4-4.5).
+- 🔄 README : limites connues écrites (4.4) ; reste le projet Supabase gratuit et les variables
+  d'environnement (après l'étape 5).
 
 ## Journal des vérifications
 
@@ -167,4 +171,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 3 | ✅ | ✅ 214/214 | ✅ 94 Ko (gzip) | 10 parties solo complètes (1 à 5 bots) ; 8 parties jouées entièrement à l'écran, toutes les sortes de coups saisies ; contre-épreuve : fuite d'événements privés dans le journal et Pisteur limité à 1 cible → détectés |
 | 2026-12-04 | 4.1-4.2 | ✅ | ✅ 233/233 | — | contre-épreuve : temps mesuré à `performance.now()` au lieu de l'événement, fermeture sur le « click » fantôme, envoi une tape trop tard → détectés |
 | 2026-12-04 | 4.3-4.4 | ✅ | ✅ 233/233 | ✅ 95 Ko (gzip) + SW | installable et hors connexion vérifiés dans Chrome (build servi sous `/midi-pile/`) ; aucun 404 |
-| 2026-12-04 | 4.5 | ✅ | ❌ puis ✅ sur GitHub Actions | ✅ | 1ᵉʳ déploiement : un test de 40 parties à 6 joueurs (5,5 s) dépassait le délai par défaut de Vitest (5 s) sur la machine de GitHub → délai porté à 30 s |
+| 2026-12-04 | 4.5 | ✅ | ❌ puis ✅ sur GitHub Actions | ✅ | 1ᵉʳ déploiement : un test de 40 parties à 6 joueurs (5,5 s) dépassait le délai par défaut de Vitest (5 s) sur la machine de GitHub → délai porté à 30 s ; site publié vérifié (installable, hors connexion, partie jouée au toucher, 0 erreur) |
