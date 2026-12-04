@@ -167,3 +167,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 3 | ✅ | ✅ 214/214 | ✅ 94 Ko (gzip) | 10 parties solo complètes (1 à 5 bots) ; 8 parties jouées entièrement à l'écran, toutes les sortes de coups saisies ; contre-épreuve : fuite d'événements privés dans le journal et Pisteur limité à 1 cible → détectés |
 | 2026-12-04 | 4.1-4.2 | ✅ | ✅ 233/233 | — | contre-épreuve : temps mesuré à `performance.now()` au lieu de l'événement, fermeture sur le « click » fantôme, envoi une tape trop tard → détectés |
 | 2026-12-04 | 4.3-4.4 | ✅ | ✅ 233/233 | ✅ 95 Ko (gzip) + SW | installable et hors connexion vérifiés dans Chrome (build servi sous `/midi-pile/`) ; aucun 404 |
+| 2026-12-04 | 4.5 | ✅ | ❌ puis ✅ sur GitHub Actions | ✅ | 1ᵉʳ déploiement : un test de 40 parties à 6 joueurs (5,5 s) dépassait le délai par défaut de Vitest (5 s) sur la machine de GitHub → délai porté à 30 s |

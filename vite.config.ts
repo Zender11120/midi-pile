@@ -43,5 +43,8 @@ export default defineConfig(({ command, isPreview }) => ({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    // Les tests de parties aléatoires complètes prennent plusieurs secondes sur les machines de
+    // GitHub Actions (5,5 s pour 40 parties à 6 joueurs), plus lentes qu'un poste de travail.
+    testTimeout: 30_000,
   },
 }));
