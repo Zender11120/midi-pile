@@ -124,6 +124,12 @@ async function playThroughUi(bots: number, duelMode: DuelMode, seed: string): Pr
     const before = game.save().batch;
     await perform(action, view);
     expect(screen.queryByRole('alert')).toBeNull();
+    if (action.type === 'react' && game.getSnapshot().view.step.kind !== 'duel') {
+      // Le duel est réglé : l'écran de résultat s'affiche, on le ferme comme le joueur.
+      const outcome = screen.getByRole('dialog', { name: 'Résultat du duel' });
+      await tap(within(outcome).getByRole('button', { name: 'Continuer' }));
+      expect(screen.queryByRole('dialog', { name: 'Résultat du duel' })).toBeNull();
+    }
     // L'action a bien été jouée (et les bots ont répondu).
     expect(game.save().batch, JSON.stringify(action)).toBeGreaterThan(before);
     actions++;

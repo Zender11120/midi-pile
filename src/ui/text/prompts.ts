@@ -25,7 +25,7 @@ export function statusText(view: PlayerView, names: readonly string[]): string {
       if (step.seat === me) return `Ivre ! Ta cible est ${nm(step.target)}.`;
       return step.target === me ? `${nm(step.seat)}, ivre, te vise…` : `${nm(step.seat)}, ivre, vise ${nm(step.target)}…`;
     case 'shoot':
-      return step.seat === me ? `Tu as ${step.shots ?? 0} tirs.` : `${nm(step.seat)} tire sur ${nm(step.target)}…`;
+      return step.seat === me ? `À toi de tirer sur ${nm(step.target)} !` : `${nm(step.seat)} tire sur ${nm(step.target)}…`;
     case 'duel': {
       const mine = step.attacker === me || step.defender === me;
       if (!mine) return `Duel : ${nm(step.attacker)} contre ${nm(step.defender)}…`;

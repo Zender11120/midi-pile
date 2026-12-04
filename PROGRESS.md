@@ -109,8 +109,16 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 
 ## Étape 4 : mini-jeux
 
-- ⏳ La Planque : retours visuels (tirs, explosion, tournée, inspection) et essais sur téléphone.
-- ⏳ Le Dégainé : tests dédiés (signal, faux départ, mesure), essais sur téléphone.
+- ✅ 4.1 La Planque : consigne et compteur dans la rue (« 🎯 Touche 2 planques où tirer. (1/2) »),
+  marque tamponnée à chaque tape, une tape de plus libère la planque, le coup part à la dernière ;
+  les planques du dernier coup visible tremblent (tir), explosent (dynamite) ou brillent (tournée,
+  inspection). Tests dédiés (`ui/table/Street.test.tsx`) sur une vraie situation de jeu.
+- ✅ 4.2 Le Dégainé : écran de résultat pour les deux duellistes (vainqueur, deux temps, faux départ,
+  médiane, conséquence), fermé d'une tape ; le « click » qui suit la tape de tir est ignoré pour ne
+  pas le fermer aussitôt (vérifié dans Chrome avec une vraie tape tactile). Tests dédiés
+  (`minigames/QuickDraw.test.tsx`) : signal sur une image, mesure à l'horodatage de l'événement,
+  repli si l'horloge diffère, faux départ, une seule réponse, plafond de 5 s, vibration, minuteries
+  arrêtées à la fermeture.
 - ⏳ Build PWA + création du dépôt public + déploiement GitHub Pages pour test sur téléphone.
 - ⏸ Validation 2 (et questions propres au multijoueur).
 
@@ -141,4 +149,5 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 1.8 | ✅ | ✅ 121/121 | — | contre-épreuve : poids de la carte et bonus d'annonce cassés → détectés |
 | 2026-12-04 | 1.9 | ✅ | ✅ 137/137 (5 s) | — | contre-épreuve : 2 fuites injectées dans `viewFor` → détectées |
 | 2026-12-04 | 2.1-2.2 | ✅ | ✅ 166/166 | — | contre-épreuve : bot qui joue le Magot, échange du Tricheur oublié → détectés ; `npm run sim` complet OK |
+| 2026-12-04 | 4.1-4.2 | ✅ | ✅ 233/233 | — | contre-épreuve : temps mesuré à `performance.now()` au lieu de l'événement, fermeture sur le « click » fantôme, envoi une tape trop tard → détectés |
 | 2026-12-04 | 3 | ✅ | ✅ 214/214 | ✅ 94 Ko (gzip) | 10 parties solo complètes (1 à 5 bots) ; 8 parties jouées entièrement à l'écran, toutes les sortes de coups saisies ; contre-épreuve : fuite d'événements privés dans le journal et Pisteur limité à 1 cible → détectés |

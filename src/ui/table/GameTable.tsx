@@ -2,14 +2,16 @@
  * La table de jeu, en portrait : adversaires en haut, la rue au milieu, ma main en bas.
  * Elle ne connaît que la vue du joueur et son journal, fournis par un `GameClient`.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameClient, LogEntry } from '../../client/types.ts';
 import { isPlayerCount } from '../../config/players.ts';
 import type { Card } from '../../engine/cards.ts';
 import { RuleError } from '../../engine/errors.ts';
-import type { Action, PlayerView, Reaction } from '../../engine/types.ts';
-import { QuickDraw } from '../../minigames/QuickDraw.tsx';
+import type { Action, EventType, PlayerView, Reaction, Seat } from '../../engine/types.ts';
+import { DuelOutcome, QuickDraw, type DuelReport } from '../../minigames/QuickDraw.tsx';
 import { RulesContent } from '../screens/Rules.tsx';
+import { describeEvent } from '../text/journal.ts';
+import { cellsPrompt } from '../text/prompts.ts';
 import { useSnapshot } from '../useSnapshot.ts';
 import { Banner } from './Banner.tsx';
 import { EMPTY_DRAFT, interactionFor, toggleCell, type Draft } from './interaction.ts';
@@ -17,7 +19,7 @@ import { JournalSheet } from './JournalSheet.tsx';
 import { Opponents } from './Opponents.tsx';
 import { PlayPanel } from './PlayPanel.tsx';
 import { GameOver, RoundEnd } from './RoundEnd.tsx';
-import { Street, type Flash } from './Street.tsx';
+import { MARKS, Street, type Flash } from './Street.tsx';
 
 export interface GameTableProps {
   client: GameClient;
@@ -48,6 +50,27 @@ function lastFlash(log: readonly LogEntry[]): Flash | null {
   return null;
 }
 
+/** Suites d'un duel racontées sur l'écran de résultat. */
+const DUEL_AFTERMATH: ReadonlySet<EventType> = new Set(['eliminated', 'forcedDiscard', 'nothingToDraw', 'redrewCard', 'bountyPaid']);
+
+/** Le dernier duel où le joueur a dégainé, d'après son journal. */
+export function lastDuel(log: readonly LogEntry[], me: Seat, names: readonly string[]): DuelReport | null {
+  for (let i = log.length - 1; i >= 0; i--) {
+    const entry = log[i];
+    if (entry === undefined) continue;
+    const e = entry.event;
+    if (e.type !== 'duelResult' || (e.attacker !== me && e.defender !== me)) continue;
+    const batch = log.filter((x) => x.batch === entry.batch);
+    const times = batch.map((x) => x.event).find((x) => x.type === 'duelTimes');
+    const details = batch
+      .filter((x) => x.id > entry.id && DUEL_AFTERMATH.has(x.event.type))
+      .map((x) => describeEvent(x.event, me, names)?.text)
+      .filter((text) => text !== undefined);
+    return { id: entry.id, result: e, times: times?.type === 'duelTimes' ? times : null, details };
+  }
+  return null;
+}
+
 type Sheet = 'none' | 'journal' | 'rules' | 'menu';
 
 /** L'horloge : cartes restantes avant Midi. */
@@ -69,6 +92,9 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
   const [info, setInfo] = useState<Card | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<Sheet>('none');
+  // Résultat du Dégainé : montré une fois, pour les duels joués pendant que l'écran est ouvert.
+  const duelReport = useMemo(() => lastDuel(snap.log, view.seat, view.players.map((p) => p.name)), [snap.log, view]);
+  const [seenDuel, setSeenDuel] = useState(() => duelReport?.id ?? 0);
 
   const send = useCallback(
     async (action: Action) => {
@@ -142,6 +168,11 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         picking={picking}
         onPick={pick}
         flash={lastFlash(snap.log)}
+        caption={
+          picking === null
+            ? undefined
+            : `${MARKS[picking.purpose]} ${cellsPrompt(picking.purpose, picking.count)}${picking.count > 1 ? ` (${picking.cells.length}/${picking.count})` : ''}`
+        }
         streetRef={streetRef}
       />
 
@@ -178,6 +209,16 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         <RoundEnd view={view} onNext={() => void send({ type: 'startRound' })} onJournal={() => setSheet('journal')} />
       )}
       {interaction.kind === 'gameOver' && sheet === 'none' && <GameOver view={view} onReplay={onReplay} onHome={onHome} />}
+
+      {duel === null && duelReport !== null && duelReport.id > seenDuel && (
+        <DuelOutcome
+          me={view.seat}
+          names={names}
+          report={duelReport}
+          duelMode={view.options.duelMode}
+          onClose={() => setSeenDuel(duelReport.id)}
+        />
+      )}
 
       {sheet === 'journal' && <JournalSheet log={snap.log} me={view.seat} names={names} onClose={() => setSheet('none')} />}
       {sheet === 'rules' && (

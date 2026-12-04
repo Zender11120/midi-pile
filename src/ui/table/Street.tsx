@@ -5,7 +5,7 @@ import { cellNumber } from '../text/format.ts';
 import type { CellPurpose } from './interaction.ts';
 
 /** Marque posée sur une planque choisie, selon l'usage. */
-const MARKS: Readonly<Record<CellPurpose, string>> = {
+export const MARKS: Readonly<Record<CellPurpose, string>> = {
   hide: '🤠',
   shoot: '🎯',
   dynamite: '🧨',
@@ -28,14 +28,16 @@ export interface StreetProps {
   picking: { purpose: CellPurpose; cells: number[]; count: number } | null;
   onPick?: (cell: number) => void;
   flash: Flash | null;
+  /** Consigne affichée dans la rue pendant un choix (La Planque). */
+  caption?: string;
 }
 
 /** La rue : 2 colonnes de planques de part et d'autre de la chaussée. */
-export function Street({ table, hideout, myDynamite, picking, onPick, flash, streetRef }: StreetProps & { streetRef?: Ref<HTMLDivElement> }) {
+export function Street({ table, hideout, myDynamite, picking, onPick, flash, caption, streetRef }: StreetProps & { streetRef?: Ref<HTMLDivElement> }) {
   const rows = range(table.rows);
   const cell = (index: number) => {
     const chosen = picking?.cells.includes(index) ?? false;
-    const mine = hideout === index && picking?.purpose !== 'hide';
+    const mine = hideout === index;
     const trapped = myDynamite?.includes(index) ?? false;
     const flashing = flash !== null && flash.cells.includes(index);
     const classes = ['cell'];
@@ -65,6 +67,11 @@ export function Street({ table, hideout, myDynamite, picking, onPick, flash, str
   };
   return (
     <div ref={streetRef} className={`street${picking === null ? '' : ' is-picking'}`} aria-label="La rue">
+      {picking !== null && caption !== undefined && (
+        <p className="street__caption" aria-live="polite">
+          {caption}
+        </p>
+      )}
       {rows.map((r) => (
         <div className="street__row" key={r}>
           {cell(r * table.columns)}

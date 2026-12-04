@@ -519,6 +519,21 @@ h3 {
   scroll-margin: 0.5rem;
 }
 
+.street__caption {
+  margin: -0.15rem 0 0.1rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  background: var(--wood);
+  color: #fbefd5;
+  font-weight: bold;
+  text-align: center;
+  animation: pop 0.2s ease-out;
+}
+
+.mark--chosen {
+  animation: stamp 0.18s ease-out;
+}
+
 .street__row {
   display: grid;
   grid-template-columns: 1fr 1.6rem 1fr;
@@ -928,12 +943,57 @@ h3 {
   display: block;
 }
 
+.quickdraw__zone {
+  -webkit-touch-callout: none;
+}
+
+.quickdraw--outcome {
+  animation: pop 0.2s ease-out;
+}
+
+.quickdraw__emoji {
+  margin: 0;
+  font-size: 3.5rem;
+}
+
+.quickdraw__times {
+  margin: 0.8rem auto;
+  padding: 0;
+  max-width: 18rem;
+  list-style: none;
+  font-size: 1.15rem;
+}
+
+.quickdraw__times li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(251, 239, 213, 0.25);
+}
+
+.quickdraw__times li.is-loser {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.quickdraw__note {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
 /* ---------------------------------------------------------------- Animations */
 
 @keyframes pop {
   from {
     opacity: 0;
     transform: translateY(4px);
+  }
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(1.8);
+    opacity: 0;
   }
 }
 
