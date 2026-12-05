@@ -1,19 +1,44 @@
-import type { PlayerView } from '../../engine/types.ts';
+import type { PlayerView, Seat } from '../../engine/types.ts';
 import { CardFace } from '../components/CardView.tsx';
 import { nuggets } from '../text/format.ts';
 import { roundResultText } from '../text/journal.ts';
 
-function Scores({ view }: { view: PlayerView }) {
-  const winners = view.lastRound?.winners ?? [];
+/** « +3 », « −1 » (vrai signe moins). */
+export function signedNuggets(n: number): string {
+  return n > 0 ? `+${n}` : `\u2212${-n}`;
+}
+
+/**
+ * Les pépites de chacun, avec ce que la manche lui a rapporté ou coûté (victoire, prime, vol).
+ * `highlight` : les vainqueurs (de la manche, ou de la partie).
+ */
+function Scores({ view, gains, highlight }: { view: PlayerView; gains: readonly number[] | null; highlight: readonly Seat[] }) {
   return (
     <table className="scores">
-      <tbody>
-        {view.players.map((p) => (
-          <tr key={p.seat} className={winners.includes(p.seat) ? 'is-winner' : undefined}>
-            <th scope="row">{p.seat === view.seat ? 'Toi' : p.name}</th>
-            <td>{nuggets(p.nuggets)}</td>
+      {gains !== null && (
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="visually-hidden">Joueur</span>
+            </th>
+            <th scope="col">Manche</th>
+            <th scope="col">Total</th>
           </tr>
-        ))}
+        </thead>
+      )}
+      <tbody>
+        {view.players.map((p) => {
+          const gain = gains?.[p.seat] ?? 0;
+          return (
+            <tr key={p.seat} className={highlight.includes(p.seat) ? 'is-winner' : undefined}>
+              <th scope="row">{p.seat === view.seat ? 'Toi' : p.name}</th>
+              {gains !== null && (
+                <td className={`scores__gain${gain > 0 ? ' is-up' : gain < 0 ? ' is-down' : ''}`}>{gain === 0 ? '' : signedNuggets(gain)}</td>
+              )}
+              <td>{nuggets(p.nuggets)}</td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );
@@ -57,7 +82,13 @@ function Contracts({ view }: { view: PlayerView }) {
   );
 }
 
-export function RoundEnd({ view, onNext, onJournal }: { view: PlayerView; onNext: () => void; onJournal: () => void }) {
+export interface RoundEndProps {
+  view: PlayerView;
+  /** Pépites gagnées ou perdues par chacun pendant la manche (null : inconnues). */
+  gains: readonly number[] | null;
+}
+
+export function RoundEnd({ view, gains, onNext, onJournal }: RoundEndProps & { onNext: () => void; onJournal: () => void }) {
   const result = view.lastRound;
   if (result === null) return null;
   const names = view.players.map((p) => p.name);
@@ -68,7 +99,7 @@ export function RoundEnd({ view, onNext, onJournal }: { view: PlayerView; onNext
         <p className="sheet__lead">{roundResultText(result, view.seat, names)}</p>
         <Hands view={view} />
         <Contracts view={view} />
-        <Scores view={view} />
+        <Scores view={view} gains={gains} highlight={result.winners} />
         <p className="hint">Objectif : {nuggets(view.table.targetNuggets)}.</p>
         <div className="choices">
           <button type="button" className="button" onClick={onJournal}>
@@ -83,7 +114,7 @@ export function RoundEnd({ view, onNext, onJournal }: { view: PlayerView; onNext
   );
 }
 
-export function GameOver({ view, onReplay, onHome }: { view: PlayerView; onReplay: () => void; onHome: () => void }) {
+export function GameOver({ view, gains, onReplay, onHome }: RoundEndProps & { onReplay: () => void; onHome: () => void }) {
   const winner = view.winner;
   const names = view.players.map((p) => p.name);
   const title = winner === view.seat ? 'Tu gagnes la partie !' : `${names[winner ?? 0] ?? '?'} gagne la partie.`;
@@ -93,7 +124,8 @@ export function GameOver({ view, onReplay, onHome }: { view: PlayerView; onRepla
         <h2>{title}</h2>
         {view.lastRound !== null && <p className="sheet__lead">{roundResultText(view.lastRound, view.seat, names)}</p>}
         <Hands view={view} />
-        <Scores view={view} />
+        <Scores view={view} gains={gains} highlight={winner === null ? [] : [winner]} />
+        <p className="hint">Objectif : {nuggets(view.table.targetNuggets)}.</p>
         <div className="choices">
           <button type="button" className="button" onClick={onHome}>
             Accueil

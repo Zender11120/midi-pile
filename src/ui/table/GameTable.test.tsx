@@ -118,9 +118,16 @@ async function perform(action: Action, view: PlayerView): Promise<void> {
     case 'startTurn':
       await tap(screen.getByRole('button', { name: 'Piocher' }));
       return;
-    case 'startRound':
+    case 'startRound': {
       await clearTable();
+      // Le bilan dit ce que la manche a rapporté : chaque vainqueur y gagne (3 pépites, vol et prime
+      // en plus ou en moins).
+      const summary = screen.getByRole('dialog', { name: /^Fin de la manche/ });
+      const winners = within(summary).getAllByRole('row').filter((row) => row.classList.contains('is-winner'));
+      expect(winners.length).toBeGreaterThan(0);
+      for (const row of winners) expect(row.querySelector('.scores__gain')?.textContent).toMatch(/^\+[1-9]/);
       await tap(screen.getByRole('button', { name: 'Manche suivante' }));
+    }
   }
 }
 

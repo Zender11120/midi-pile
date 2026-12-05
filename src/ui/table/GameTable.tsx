@@ -22,6 +22,7 @@ import { JournalSheet } from './JournalSheet.tsx';
 import { PlayerSheet } from './PlayerSheet.tsx';
 import { PlayPanel } from './PlayPanel.tsx';
 import { GameOver, RoundEnd } from './RoundEnd.tsx';
+import { roundGains } from './roundGains.ts';
 import { Seats } from './Seats.tsx';
 import { hasSideSeats } from './seating.ts';
 import { latestStory, storyMark, type Story } from './story.ts';
@@ -178,6 +179,8 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
   const duel = view.step.kind === 'duel' && interaction.kind === 'duel' ? view.step : null;
   const round = view.round;
   const playerCount = view.players.length;
+  const ended = interaction.kind === 'newRound' || interaction.kind === 'gameOver';
+  const gains = ended ? roundGains(snap.log, playerCount) : null;
 
   return (
     <main className="table" ref={tableRef}>
@@ -266,9 +269,11 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
 
       {/* Le bilan attend que la carte du dernier coup ait été lue. */}
       {interaction.kind === 'newRound' && sheet.kind === 'none' && client.isHost && !showingStory && (
-        <RoundEnd view={view} onNext={() => void send({ type: 'startRound' })} onJournal={() => setSheet({ kind: 'journal' })} />
+        <RoundEnd view={view} gains={gains} onNext={() => void send({ type: 'startRound' })} onJournal={() => setSheet({ kind: 'journal' })} />
       )}
-      {interaction.kind === 'gameOver' && sheet.kind === 'none' && !showingStory && <GameOver view={view} onReplay={onReplay} onHome={onHome} />}
+      {interaction.kind === 'gameOver' && sheet.kind === 'none' && !showingStory && (
+        <GameOver view={view} gains={gains} onReplay={onReplay} onHome={onHome} />
+      )}
 
       {duel === null && duelReport !== null && duelReport.id > seenDuel && (
         <DuelOutcome
