@@ -7,7 +7,7 @@ import { RULES } from '../../config/players.ts';
 import { CARD } from '../../engine/cards.ts';
 import type { GameEvent, RoundResult, Seat } from '../../engine/types.ts';
 import { cardLabel, highLowText, theCard, theCardValued } from './cards.ts';
-import { capitalize, cellNumber, cellsText, joinFr, ms, nuggets } from './format.ts';
+import { capitalize, cardsOfText, cellNumber, cellsText, joinFr, ms, nuggets } from './format.ts';
 
 /** Ton de la ligne, pour la mise en forme. */
 export type Tone = 'turn' | 'info' | 'good' | 'bad' | 'round';
@@ -69,11 +69,11 @@ export function roundResultText(result: RoundResult, me: Seat, names: readonly s
   return `${winnersSay(sp, result.winners, WIN)} la manche ${gain}.`;
 }
 
-/** « ta carte et celle de Doc », « la carte de Doc et Mustang ». */
+/** « ta carte et celle de Doc », « la carte de Doc et celle de Mustang ». */
 function lookedText(sp: Speaker, targets: readonly Seat[]): string {
   const others = targets.filter((t) => t !== sp.me).map((t) => name(sp, t));
-  if (!targets.includes(sp.me)) return `la carte de ${joinFr(others)}`;
-  return others.length === 0 ? 'ta carte' : `ta carte et celle de ${joinFr(others)}`;
+  if (!targets.includes(sp.me)) return cardsOfText(others);
+  return joinFr(['ta carte', ...others.map((n) => `celle de ${n}`)]);
 }
 
 function playedText(sp: Speaker, e: Extract<GameEvent, { type: 'played' }>): string {
@@ -152,8 +152,10 @@ export function describeEvent(e: GameEvent, me: Seat, names: readonly string[], 
       return line(playedText(sp, e));
     case 'noEffect':
       return line('Aucune cible possible : la carte est jouée sans effet.');
-    case 'drunkAim':
-      return line(`Cible tirée au hasard : ${joinFr(e.targets.map((t) => obj(sp, t)))}.`);
+    case 'drunkAim': {
+      const drawn = e.targets.length > 1 ? 'Cibles tirées' : 'Cible tirée';
+      return line(`${drawn} au hasard : ${joinFr(e.targets.map((t) => obj(sp, t)))}.`);
+    }
     case 'guessNamed':
       return line(`${says(sp, e.seat, 'nommes', 'nomme')} ${theCard(e.guess)} chez ${obj(sp, e.target)}.`);
     case 'stole':
@@ -181,8 +183,11 @@ export function describeEvent(e: GameEvent, me: Seat, names: readonly string[], 
     case 'dynamitePlanted':
       return line(`Ta dynamite piège ${cellsText(e.cells)}.`);
     case 'dynamiteExploded': {
-      const victims = e.victims.length === 0 ? 'personne dans la zone' : `victimes : ${joinFr(e.victims.map((v) => obj(sp, v)))}`;
-      return line(`${capitalize(dynamiteOf(sp, e.owner))} explose sur ${cellsText(e.cells)} : ${victims}.`, e.victims.includes(me) ? 'bad' : 'info');
+      const boom = `${capitalize(dynamiteOf(sp, e.owner))} explose sur ${cellsText(e.cells)}`;
+      const victims = e.victims.map((v) => obj(sp, v));
+      const text =
+        victims.length === 0 ? `${boom} : personne dans la zone.` : `${boom}. ${victims.length > 1 ? 'Victimes' : 'Victime'} : ${joinFr(victims)}.`;
+      return line(text, e.victims.includes(me) ? 'bad' : 'info');
     }
     case 'dynamiteDefused':
       return line(`${says(sp, e.by, 'désamorces', 'désamorce')} ${dynamiteOf(sp, e.owner)}.`, e.owner === me ? 'bad' : 'info');

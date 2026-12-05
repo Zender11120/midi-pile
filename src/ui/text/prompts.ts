@@ -3,7 +3,7 @@ import { CARD, type Card } from '../../engine/cards.ts';
 import type { Action, PlayerView, Seat } from '../../engine/types.ts';
 import type { CellPurpose, ConfirmReason } from '../table/interaction.ts';
 import { theCard, theCardValued } from './cards.ts';
-import { joinFr } from './format.ts';
+import { cardsOfText } from './format.ts';
 
 function nameOf(names: readonly string[], seat: Seat, me: Seat): string {
   return seat === me ? 'toi' : (names[seat] ?? `Joueur ${seat + 1}`);
@@ -72,7 +72,7 @@ export function confirmText(action: Action, reason: ConfirmReason, names: readon
     case CARD.bountyHunter:
       return target === undefined ? '' : `Contrat secret sur ${nm(target)}.`;
     case CARD.tracker:
-      return `Regarder la carte de ${joinFr((action.targets ?? []).map(nm))}.`;
+      return `Regarder ${cardsOfText((action.targets ?? []).map(nm))}.`;
     case CARD.undertaker:
       return 'Devenir intouchable jusqu’à ton prochain tour.';
     case CARD.duelist:

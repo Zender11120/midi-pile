@@ -61,7 +61,7 @@ describe('ce que la table raconte', () => {
       seat: 1,
       card: CARD.dynamiter,
       lines: [
-        { id: 2, text: 'La dynamite de Doc explose sur les planques 2, 3 et 4 : victimes : toi.', tone: 'bad' },
+        { id: 2, text: 'La dynamite de Doc explose sur les planques 2, 3 et 4. Victime : toi.', tone: 'bad' },
         // Sous l'explosion, la défausse ne répète pas sa cause (le journal, si).
         { id: 3, text: 'Tu défausses le Barman (5).', tone: 'bad' },
         { id: 4, text: 'Tu pioches le Pisteur (4).', tone: 'info' },

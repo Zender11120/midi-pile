@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frenchSpaces } from './format.ts';
+import { cardsOfText, frenchSpaces } from './format.ts';
 
 const NBSP = ' ';
 
@@ -13,5 +13,12 @@ describe('typographie française', () => {
   it('ne touche à rien d’autre', () => {
     const plain = 'Tu joues le Barman (5) et sers une tournée. 3/4, 12:30';
     expect(frenchSpaces(plain)).toBe(plain);
+  });
+});
+
+describe('listes', () => {
+  it('une carte chacun : « la carte de Doc et celle de Mustang »', () => {
+    expect(cardsOfText(['Doc'])).toBe('la carte de Doc');
+    expect(cardsOfText(['Doc', 'Mustang'])).toBe('la carte de Doc et celle de Mustang');
   });
 });

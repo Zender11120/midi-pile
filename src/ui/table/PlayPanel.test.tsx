@@ -112,5 +112,10 @@ describe('mon coup, en bas de l’écran', () => {
     expect(within(modes).queryByRole('button', { name: '↩ Changer de carte' })).toBeNull();
     expect(screen.getByRole('button', { name: '↩ Changer de carte' })).toBeDefined();
     expect(pageSpacingFaults()).toEqual([]);
+    // Regarder deux joueurs : une carte chacun.
+    await tap(within(modes).getByRole('button', { name: 'Regarder la carte de 2 joueurs' }));
+    await tap(screen.getByRole('button', { name: /^J2 :/ }));
+    await tap(screen.getByRole('button', { name: /^J3 :/ }));
+    expect(screen.getByText('Regarder la carte de J2 et celle de J3.')).toBeDefined();
   });
 });

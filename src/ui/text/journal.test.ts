@@ -65,7 +65,7 @@ describe('journal', () => {
       'La Fouine joue le Pisteur et regarde ta carte et celle de Doc.',
     );
     expect(describeEvent({ type: 'played', seat: 0, card: 4, mode: 'look', targets: [3, 2] }, 0, NAMES)?.text).toBe(
-      'Tu joues le Pisteur et regardes la carte de Mustang et Doc.',
+      'Tu joues le Pisteur et regardes la carte de Mustang et celle de Doc.',
     );
     expect(describeEvent({ type: 'bountyPaid', hunter: 1, target: 0, amount: 1 }, 0, NAMES)?.text).toBe(
       'Prime : La Fouine touche 1 pépite pour ton élimination.',
@@ -87,6 +87,21 @@ describe('journal', () => {
     ).toBe('Temps du duel : toi 287 ms, Mustang faux départ.');
     expect(describeEvent({ type: 'cardsSwapped', seat: 2, target: 0, seatGot: 3, targetGot: 8 }, 0, NAMES)?.text).toBe(
       'Échange avec Doc : tu reçois le Tricheur (8) et donnes le Poseur de dynamite (3).',
+    );
+  });
+
+  it('accorde au pluriel les cibles tirées au hasard et les victimes d’une explosion', () => {
+    expect(describeEvent({ type: 'drunkAim', seat: 2, targets: [3] }, 0, NAMES)?.text).toBe('Cible tirée au hasard : Mustang.');
+    expect(describeEvent({ type: 'drunkAim', seat: 2, targets: [0, 3] }, 0, NAMES)?.text).toBe(
+      'Cibles tirées au hasard : toi et Mustang.',
+    );
+    const boom = { type: 'dynamiteExploded' as const, owner: 2, cells: [1, 2, 3] };
+    expect(describeEvent({ ...boom, victims: [0] }, 0, NAMES)?.text).toBe('La dynamite de Doc explose sur les planques 2, 3 et 4. Victime : toi.');
+    expect(describeEvent({ ...boom, victims: [4, 0] }, 0, NAMES)?.text).toBe(
+      'La dynamite de Doc explose sur les planques 2, 3 et 4. Victimes : Kid et toi.',
+    );
+    expect(describeEvent({ ...boom, victims: [] }, 0, NAMES)?.text).toBe(
+      'La dynamite de Doc explose sur les planques 2, 3 et 4 : personne dans la zone.',
     );
   });
 

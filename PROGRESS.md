@@ -222,6 +222,10 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 - ✅ 4.18 Sur un écran très bas (360 × 560 : petit téléphone dans le navigateur, barres affichées), la
   grille des cartes à nommer dépassait encore jusqu'à 84 px. À son arrivée, la table défile juste
   assez pour la montrer en entier ; rien ne bouge quand elle tient déjà.
+- ✅ 4.19 Trois phrases corrigées (relevées en jouant et en relisant le journal) : le Pisteur
+  « regarde la carte de Doc et celle de Mustang » (et non « la carte de Doc et Mustang », aussi dans
+  la confirmation) ; « Cibles tirées au hasard : toi et Mustang » au pluriel ; l'explosion d'une
+  dynamite n'enchaîne plus deux deux-points (« … explose sur les planques 2, 3 et 4. Victime : toi. »).
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -270,3 +274,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.16 | ✅ | ✅ 277/277 | — | grille relevée à chaque carte à nommer de parties jouées au toucher dans Chrome (les 7 configurations de 4.15, sur un build figé) : seconde rangée jusqu'à 18 px sous l'écran avant, 0 après (30 grilles) ; capture en 360 × 640 à 4 joueurs : les deux rangées et « Changer de carte » visibles, aucun autre bouton d'action masqué |
 | 2026-12-05 | 4.17 | ✅ | ✅ 277/277 | — | dans Chrome, en 360 × 560 à 6 joueurs (parties jouées au toucher) : boutons du bilan de manche masqués 4 fois sur 4 avant (jusqu'à 74 px), 0 sur 2 après ; fin de partie : 0 sur 1 ; captures du bilan en haut et défilé : boutons toujours en bas, toutes les lignes lisibles en faisant défiler |
 | 2026-12-05 | 4.18 | ✅ | ✅ 278/278 | — | dans Chrome, grille relevée à son arrivée : en 360 × 560 (4 et 6 joueurs), la table descend de 61 à 70 px et la grille est entière (avant : jusqu'à 84 px sous l'écran) ; en 360 × 640 et 390 × 844, aucun défilement ; capture en 360 × 560 : grille entière, place visée visible ; contre-épreuve : grille sans défilement → détectée |
+| 2026-12-05 | 4.19 | ✅ | ✅ 280/280 | — | contre-épreuve : « la carte de A et B », cibles au singulier, double deux-points de l'explosion, ancienne confirmation du Pisteur → détectés |

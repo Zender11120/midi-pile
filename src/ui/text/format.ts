@@ -6,6 +6,11 @@ export function joinFr(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}`;
 }
 
+/** « la carte de Doc », « la carte de Doc et celle de Mustang » : une carte chacun. */
+export function cardsOfText(names: readonly string[]): string {
+  return joinFr(names.map((n, i) => `${i === 0 ? 'la carte' : 'celle'} de ${n}`));
+}
+
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
