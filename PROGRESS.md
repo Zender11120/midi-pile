@@ -213,6 +213,9 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   du mode du Pisteur, l'effet de la carte tient en 3 lignes, une tape le déplie (la consigne et les
   boutons disent déjà le coup) ; les deux choix du Pisteur sont côte à côte. Si la table défile
   malgré tout (écran encore plus bas), la rangée d'action reste collée au bas de l'écran.
+- ✅ 4.16 La grille des cartes à nommer tient sur un petit écran (mesuré dans Chrome : sa seconde
+  rangée passait jusqu'à 18 px sous le bas de l'écran en 360 × 640, 14 px en 375 × 667). Dans la
+  grille, la valeur et l'emoji sont côte à côte, le nom dessous : une rangée passe de 70 à 52 px.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -258,3 +261,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.14 | ✅ | ✅ 274/274 | ✅ 98 Ko (gzip) | plus de 50 extraits fautifs relevés avant correction ; « Contrats : » (bilan de manche) vu d'abord dans Chrome, d'où la relecture ajoutée à chaque bilan ; dans Chrome, page relue à chaque coup de parties à 4 et 6 joueurs : 0 faute ; contre-épreuve : bandeau sans insécables, une insécable retirée des Règles, `frenchSpaces` sans effet → détectées |
 | 2026-12-05 | 4.8-4.14 en ligne | ✅ | ✅ 274/274 sur GitHub Actions | ✅ 98 Ko (gzip), mêmes empreintes qu'en local | publiés ensemble par GitHub Actions ; vérifiés en ligne (390 × 844) : partie complète à 3 bots lancée depuis l'accueil et jouée au toucher, page relue à chaque coup (49 récits : 0 px coupé, 0 nom masqué, 0 faute d'espacement), « Voir la fin de la manche » touché après un duel perdu, bilans avec la colonne « Manche », hors connexion OK, 0 erreur |
 | 2026-12-05 | 4.15 | ✅ | ✅ 277/277 | — | boutons d'action masqués relevés à chaque décision de parties jouées au toucher dans Chrome (7 configurations : 360 × 640 à 2, 4 et 6 joueurs, 375 × 667 à 4 et 6, 390 × 844 et 412 × 915 à 6) : « Jouer » jusqu'à 96 px sous l'écran avant, 0 après ; choix du Pisteur 35 px → 0 ; restent la grille des cartes à nommer (18 px) et le bilan à 6 joueurs (2 px) ; en 360 × 560, la rangée d'action reste collée en bas (sans la règle `sticky`, ses boutons passent sous l'écran) ; contre-épreuve : effet replié seulement pendant La Planque, « Changer de carte » laissé sous la consigne → détectés |
+| 2026-12-05 | 4.16 | ✅ | ✅ 277/277 | — | grille relevée à chaque carte à nommer de parties jouées au toucher dans Chrome (les 7 configurations de 4.15, sur un build figé) : seconde rangée jusqu'à 18 px sous l'écran avant, 0 après (30 grilles) ; capture en 360 × 640 à 4 joueurs : les deux rangées et « Changer de carte » visibles, aucun autre bouton d'action masqué |

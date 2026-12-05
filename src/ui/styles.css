@@ -1094,10 +1094,29 @@ h3 {
   cursor: pointer;
 }
 
+/* Cartes à nommer : la valeur et l'emoji côte à côte, le nom dessous ; deux rangées basses, pour que
+   la grille tienne sur un petit écran. */
 .guess-grid .card {
   width: 3.4rem;
-  height: 4.4rem;
+  height: auto;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.3em;
   font-size: 0.62rem;
+}
+
+.guess-grid .card__value {
+  align-self: center;
+}
+
+.guess-grid .card__emoji {
+  font-size: 2.1em;
+}
+
+.guess-grid .card__name {
+  flex-basis: 100%;
+  justify-content: center;
 }
 
 /* Fiche d'un joueur : son état et ses cartes jouées. */
