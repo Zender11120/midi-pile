@@ -193,6 +193,13 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   rétrécissent plus ; au-delà de ce qui tient (5 pastilles en face, 6 sur les côtés), les plus
   anciennes cartes jouées sont comptées dans une pastille « +k » et les plus récentes restent. La
   fiche du joueur et le nom accessible de la place gardent la liste complète.
+- ✅ 4.13 Le texte de la carte posée tient sur la rue (mesuré dans Chrome : jusqu'à 53 px de texte
+  coupé en 390 × 844 à 4 joueurs ; la dernière ligne, souvent la prime ou une défausse, ne se lisait
+  qu'en faisant défiler). Le texte prend toute la hauteur laissée par la carte, au lieu de la moitié ;
+  sous son coup, une défausse forcée ne répète plus « à cause de la dynamite » ou « après le duel »,
+  ni une élimination « (tir du Pistolero) » ou « (duel perdu) » (« Magot défaussé » reste : sous une
+  explosion, c'est la vraie raison) ; sur une rue basse (petits écrans), la carte posée resserre ses
+  marges (requête de conteneur sur `.board`). Le journal garde les phrases complètes.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -234,3 +241,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.10 | ✅ | ✅ 268/268 | — | hauteur des planques mesurée dans Chrome avant/après (2, 4 et 6 joueurs ; 390 × 844, 375 × 667, 360 × 640) ; effet déplié puis replié, coup joué et planque choisie au toucher, 0 erreur |
 | 2026-12-05 | 4.11 | ✅ | ✅ 269/269 | — | élimination rejouée dans Chrome depuis une sauvegarde préparée : message, bouton, dernier coup puis bilan, 0 erreur ; contre-épreuve : bouton sans effet, bouton montré à un joueur encore en jeu → détectés |
 | 2026-12-05 | 4.12 | ✅ | ✅ 270/270 | — | dans Chrome (4 et 6 joueurs ; 390 × 844, 375 × 667, 360 × 640) : noms masqués relevés à chaque coup de parties jouées vite, 2 cas avant, 0 après ; places chargées (7 cartes jouées) : « +3 » en face, « +2 » sur le côté, noms visibles ; contre-épreuve : une pastille de trop, plus anciennes montrées → détectées |
+| 2026-12-05 | 4.13 | ✅ | ✅ 272/272 | — | texte coupé mesuré à chaque coup dans Chrome : 53 px avant (390 × 844, 4 joueurs), 0 après sur 5 configurations (2, 4 et 6 joueurs ; jusqu'à 360 × 640 à 6 joueurs, récit de 257 caractères) ; vol de la carte relevé image par image : toujours devant les places et mon panneau (sans le z-index de `.board`, cachée 19 images : il est nécessaire) ; contre-épreuve : contexte ignoré, cause du Magot retirée → détectées |

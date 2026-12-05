@@ -62,9 +62,10 @@ describe('ce que la table raconte', () => {
       card: CARD.dynamiter,
       lines: [
         { id: 2, text: 'La dynamite de Doc explose sur les planques 2, 3 et 4 : victimes : toi.', tone: 'bad' },
-        { id: 3, text: 'Tu défausses le Barman (5) à cause de la dynamite.', tone: 'bad' },
+        // Sous l'explosion, la défausse ne répète pas sa cause (le journal, si).
+        { id: 3, text: 'Tu défausses le Barman (5).', tone: 'bad' },
         { id: 4, text: 'Tu pioches le Pisteur (4).', tone: 'info' },
-        { id: 5, text: 'Kid défausse le Duelliste (7) à cause de la dynamite.', tone: 'info' },
+        { id: 5, text: 'Kid défausse le Duelliste (7).', tone: 'info' },
         // La repioche de Kid (6) reste dans le journal : sa défausse suffit.
       ],
       end: 'open',
@@ -114,7 +115,7 @@ describe('ce que la table raconte', () => {
     expect(latestStory(log, 0, NAMES)?.lines.map((line) => line.text)).toEqual([
       'Doc, ivre, joue le Pistolero sur Kid et nomme le Magot.',
       'Touché, et la carte nommée était la bonne !',
-      'Kid est hors jeu pour la manche (tir du Pistolero). Carte révélée : Le Magot (9).',
+      'Kid est hors jeu pour la manche. Carte révélée : Le Magot (9).',
       'Prime : tu touches 1 pépite pour l’élimination de Kid.',
     ]);
     // La phrase se complète au fil des événements, et chaque complément compte comme une suite.
@@ -161,7 +162,7 @@ describe('ce que la table raconte', () => {
     expect(latestStory(log, 0, NAMES)?.lines.map((line) => line.text)).toEqual([
       'Tu joues le Pistolero sur Doc et nommes le Barman.',
       'Touché, et la carte nommée était la bonne !',
-      'Doc est hors jeu pour la manche (tir du Pistolero). Carte révélée : Barman (5).',
+      'Doc est hors jeu pour la manche. Carte révélée : Barman (5).',
       'Prime : Kid touche 1 pépite pour l’élimination de Doc.',
     ]);
     // Tant qu'il y a la place, elles restent : le nombre de tirs dit si la carte nommée était la bonne.

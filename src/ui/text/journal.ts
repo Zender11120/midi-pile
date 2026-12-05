@@ -122,8 +122,12 @@ function causeText(cause: 'shot' | 'loot' | 'duel'): string {
   return cause === 'shot' ? 'tir du Pistolero' : cause === 'loot' ? 'Magot défaussé' : 'duel perdu';
 }
 
-/** Ligne du journal pour un événement, ou null s'il ne mérite pas d'être affiché. */
-export function describeEvent(e: GameEvent, me: Seat, names: readonly string[]): JournalLine | null {
+/**
+ * Ligne du journal pour un événement, ou null s'il ne mérite pas d'être affiché. `inContext` : la
+ * ligne suit son coup sur la table (explosion, duel, tir), qui en dit déjà la cause ; seule la cause
+ * qui apprend quelque chose reste (un Magot défaussé sous une explosion).
+ */
+export function describeEvent(e: GameEvent, me: Seat, names: readonly string[], inContext = false): JournalLine | null {
   const sp: Speaker = { me, names };
   const line = (text: string, tone: Tone = 'info'): JournalLine => ({ text, tone });
   switch (e.type) {
@@ -212,8 +216,8 @@ export function describeEvent(e: GameEvent, me: Seat, names: readonly string[]):
       }
       return line(`Échange avec ${name(sp, e.seat)} : tu reçois ${theCardValued(e.targetGot)} et donnes ${theCardValued(e.seatGot)}.`);
     case 'forcedDiscard': {
-      const why = e.cause === 'dynamite' ? 'à cause de la dynamite' : 'après le duel';
-      return line(`${says(sp, e.seat, 'défausses', 'défausse')} ${theCardValued(e.card)} ${why}.`, e.seat === me ? 'bad' : 'info');
+      const why = inContext ? '' : e.cause === 'dynamite' ? ' à cause de la dynamite' : ' après le duel';
+      return line(`${says(sp, e.seat, 'défausses', 'défausse')} ${theCardValued(e.card)}${why}.`, e.seat === me ? 'bad' : 'info');
     }
     case 'nothingToDraw':
       return line(`${says(sp, e.seat, 'gardes ta', 'garde sa')} carte : plus rien à piocher.`);
@@ -224,8 +228,9 @@ export function describeEvent(e: GameEvent, me: Seat, names: readonly string[]):
       return line(`Tu pioches ${theCardValued(e.card)}.`);
     case 'eliminated': {
       const revealed = e.revealed.length > 0 ? ` Carte révélée : ${e.revealed.map((c) => cardLabel(c)).join(', ')}.` : '';
+      const why = inContext && e.cause !== 'loot' ? '' : ` (${causeText(e.cause)})`;
       return line(
-        `${says(sp, e.seat, 'es hors jeu', 'est hors jeu')} pour la manche (${causeText(e.cause)}).${revealed}`,
+        `${says(sp, e.seat, 'es hors jeu', 'est hors jeu')} pour la manche${why}.${revealed}`,
         e.seat === me ? 'bad' : 'info',
       );
     }

@@ -135,7 +135,8 @@ export function latestStory(log: readonly LogEntry[], me: Seat, names: readonly 
     const follow: (StoryLine & { type: EventType })[] = [];
     for (const next of after) {
       if (UNTOLD.has(next.event.type) || merged.includes(next.id)) continue;
-      const line = describeEvent(next.event, me, names);
+      // Sous le coup qui l'a causée, une défausse forcée n'a pas à répéter sa cause.
+      const line = describeEvent(next.event, me, names, true);
       if (line !== null) follow.push({ id: next.id, ...line, type: next.event.type });
     }
     // Trop de suites : les moins utiles partent d'abord, puis les plus anciennes.

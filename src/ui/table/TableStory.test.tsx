@@ -196,6 +196,6 @@ describe('La carte posée sur la table', () => {
     const shown = story();
     expect(shown?.className).toContain('story--boom');
     expect(within(shown ?? document.body).getByText('Poseur de dynamite')).toBeDefined();
-    expect(within(shown ?? document.body).getByText('Tu défausses le Pistolero (1) à cause de la dynamite.')).toBeDefined();
+    expect(within(shown ?? document.body).getByText('Tu défausses le Pistolero (1).')).toBeDefined();
   });
 });

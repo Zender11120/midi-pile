@@ -112,4 +112,26 @@ describe('journal', () => {
       'Kid gagne la manche avec le Hors-la-loi (+3 pépites).',
     );
   });
+
+  it('le journal dit la cause d’une défausse forcée ; sous son coup, la table ne la répète pas', () => {
+    const boom: GameEvent = { type: 'forcedDiscard', seat: 2, card: 7, cause: 'dynamite' };
+    const duel: GameEvent = { type: 'forcedDiscard', seat: 0, card: 5, cause: 'duel' };
+    expect(describeEvent(boom, 0, NAMES)?.text).toBe('Doc défausse le Duelliste (7) à cause de la dynamite.');
+    expect(describeEvent(duel, 0, NAMES)?.text).toBe('Tu défausses le Barman (5) après le duel.');
+    expect(describeEvent(boom, 0, NAMES, true)?.text).toBe('Doc défausse le Duelliste (7).');
+    expect(describeEvent(duel, 0, NAMES, true)?.text).toBe('Tu défausses le Barman (5).');
+  });
+
+  it('sous son coup, une élimination ne répète que la cause qui apprend quelque chose', () => {
+    const shot: GameEvent = { type: 'eliminated', seat: 1, cause: 'shot', revealed: [3] };
+    const duel: GameEvent = { type: 'eliminated', seat: 0, cause: 'duel', revealed: [8] };
+    const loot: GameEvent = { type: 'eliminated', seat: 3, cause: 'loot', revealed: [] };
+    expect(describeEvent(shot, 0, NAMES)?.text).toBe(
+      'La Fouine est hors jeu pour la manche (tir du Pistolero). Carte révélée : Poseur de dynamite (3).',
+    );
+    expect(describeEvent(shot, 0, NAMES, true)?.text).toBe('La Fouine est hors jeu pour la manche. Carte révélée : Poseur de dynamite (3).');
+    expect(describeEvent(duel, 0, NAMES, true)?.text).toBe('Tu es hors jeu pour la manche. Carte révélée : Tricheur (8).');
+    // Sous une explosion, le Magot défaussé est la vraie raison : elle reste.
+    expect(describeEvent(loot, 0, NAMES, true)?.text).toBe('Mustang est hors jeu pour la manche (Magot défaussé).');
+  });
 });
