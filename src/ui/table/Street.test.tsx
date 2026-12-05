@@ -82,6 +82,24 @@ describe('La Planque', () => {
     expect(sent).toEqual([{ type: 'play', seat: 0, card: CARD.dynamiter, cells: [1, 3, 5] }]);
   });
 
+  it('pendant le choix, l’effet de la carte tient en 3 lignes et se déplie d’une tape', async () => {
+    show(table());
+    const hand = screen.getByRole('group', { name: 'Ta main' });
+    // Avant La Planque (choix d'une cible), l'effet du Pistolero s'affiche en entier.
+    await tap(within(hand).getByRole('button', { name: cardLabel(CARD.gunslinger) }));
+    expect(screen.getByText(/^Nomme une carte/).tagName).toBe('P');
+    await tap(within(hand).getByRole('button', { name: cardLabel(CARD.barman) }));
+    // La rue attend ses planques : l'effet se replie, une tape le déplie et le replie.
+    const effect = screen.getByRole('button', { name: /^Sers 3 planques/ });
+    expect(effect.getAttribute('aria-expanded')).toBe('false');
+    await tap(effect);
+    expect(effect.getAttribute('aria-expanded')).toBe('true');
+    await tap(effect);
+    expect(effect.getAttribute('aria-expanded')).toBe('false');
+    // Toujours prêt à servir : le coup n'a pas changé.
+    expect(within(screen.getByLabelText('La rue')).getByText('🥃 Touche 3 planques à servir. (0/3)')).toBeDefined();
+  });
+
   it('hors de son choix, la rue ne se touche pas', () => {
     const state = applyAction(table(), { type: 'play', seat: 0, card: CARD.barman, cells: [3, 4, 5] }).state;
     const waiting = applyAction(state, { type: 'hide', seat: 0, cell: 0 }).state;

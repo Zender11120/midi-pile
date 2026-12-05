@@ -4,7 +4,7 @@
  * de la rue, puis rangée dans la défausse de son joueur ; une tape sur un joueur montre ses cartes
  * jouées. L'écran ne connaît que la vue du joueur et son journal, fournis par un `GameClient`.
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameClient, LogEntry } from '../../client/types.ts';
 import { isPlayerCount } from '../../config/players.ts';
 import type { Card } from '../../engine/cards.ts';
@@ -214,7 +214,11 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         </p>
       )}
 
-      <div className={`arena${hasSideSeats(playerCount - 1) ? ' has-sides' : ''}`}>
+      {/* Pendant La Planque, la rue garde des planques assez grandes pour le pouce (l'écran défile au besoin). */}
+      <div
+        className={`arena${hasSideSeats(playerCount - 1) ? ' has-sides' : ''}${picking === null ? '' : ' is-picking'}`}
+        style={{ '--rows': view.table.rows } as CSSProperties}
+      >
         <Seats view={view} aimed={aimed} candidates={interaction.kind === 'targets' ? interaction.candidates : null} onSeat={onSeat} />
         <div className="board">
           <Street

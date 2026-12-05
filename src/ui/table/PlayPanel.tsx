@@ -2,6 +2,7 @@
  * Le bas de l'écran : ma place (pépites, état, cartes jouées), ma main et la question du moment
  * (carte, mode, cible, carte nommée, confirmation). Les planques, elles, se touchent dans la rue.
  */
+import { useState } from 'react';
 import { CARD, type Card } from '../../engine/cards.ts';
 import { trackerLookCount } from '../../engine/targeting.ts';
 import type { Action, PlayerView, Seat } from '../../engine/types.ts';
@@ -183,6 +184,20 @@ function Choices({ view, interaction, draft, onDraft, onSend }: PlayPanelProps) 
   }
 }
 
+/**
+ * L'effet de la carte choisie. `compact` (pendant La Planque) : 3 lignes, pour laisser la place aux
+ * planques ; une tape le déplie ou le replie.
+ */
+function Effect({ text, compact }: { text: string; compact: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!compact) return <p className="effect">{text}</p>;
+  return (
+    <button type="button" className="effect effect--toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <span className="effect__text">{text}</span>
+    </button>
+  );
+}
+
 /** Le bas de l'écran : ma place, ma main et la question du moment. */
 export function PlayPanel(props: PlayPanelProps) {
   const { view, interaction, draft, onDraft, info, error } = props;
@@ -200,7 +215,7 @@ export function PlayPanel(props: PlayPanelProps) {
           {prompt !== null && <p className={`prompt${danger ? ' prompt--danger' : ''}`}>{prompt}</p>}
           {/* Pour nommer une carte, la grille prend la place : l'effet a été lu juste avant. */}
           {shown !== null && view.hand.includes(shown) && interaction.kind !== 'guess' && (
-            <p className="effect">{cardEffect(shown, view.table)}</p>
+            <Effect key={shown} text={cardEffect(shown, view.table)} compact={interaction.kind === 'cells'} />
           )}
           {interaction.kind === 'wait' && view.hand.length > 0 && info === null && (
             <p className="hint">Touche une carte pour lire son effet, un joueur pour voir ses cartes jouées.</p>

@@ -531,6 +531,14 @@ h3 {
   min-height: 15rem;
 }
 
+/*
+ * La Planque : chaque planque garde au moins 2,5rem de haut (40 px), la largeur d’un pouce. Sur un très
+ * petit écran, c'est la table qui défile, pas les planques qui rapetissent.
+ */
+.arena.is-picking {
+  min-height: calc(var(--top-band) + 4rem + var(--rows) * 3.1rem);
+}
+
 .board {
   position: absolute;
   top: var(--top-band);
@@ -673,11 +681,13 @@ h3 {
 .street__caption {
   flex: none;
   margin: -0.15rem 0 0;
-  padding: 0.25rem 0.5rem;
+  padding: 0.2rem 0.45rem;
   border-radius: 8px;
   background: var(--wood);
   color: #fbefd5;
+  font-size: 0.85rem;
   font-weight: bold;
+  line-height: 1.2;
   text-align: center;
   animation: pop 0.2s ease-out;
 }
@@ -967,6 +977,24 @@ h3 {
   background: #f4e6c8;
   font-size: 0.78rem;
   text-align: left;
+}
+
+/* Pendant La Planque, l'effet tient en 3 lignes pour laisser la place à la rue ; une tape le déplie. */
+.effect--toggle {
+  width: 100%;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.effect--toggle[aria-expanded='false'] .effect__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 
 .out-list {
