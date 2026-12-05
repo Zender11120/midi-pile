@@ -173,6 +173,12 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   montrent ce que la manche a rapporté ou coûté à chacun (colonne « Manche » : victoire, prime, vol ;
   `ui/table/roundGains.ts`, d'après le journal) ; la fin de partie met en avant le vainqueur de la
   partie (et non celui de la dernière manche) et rappelle l'objectif.
+- ✅ 4.9 La carte posée dit l'essentiel (constat en jouant : la cible d'un joueur ivre et la carte
+  nommée tombaient faute de place, il ne restait que « Touché, et la carte nommée était la bonne ! »).
+  Joué ivre, la cible tirée au hasard et la carte nommée complètent la phrase du coup (« Mustang,
+  ivre, joue le Pistolero sur La Fouine et nomme le Croque-mort. ») ; quand la place manque, les
+  suites secondaires (nombre de tirs, planques visées, annonce et temps du duel, dynamite retirée…)
+  partent avant les plus anciennes. Le journal garde toutes les lignes.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -210,3 +216,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-04 | 4.6 | ✅ | ✅ 251/251 | ✅ 97 Ko (gzip) + SW | Chrome au format téléphone (390 × 844 à 1 et 5 bots, 375 × 667 à 5 bots) : la table tient sans défilement, 0 erreur ; contre-épreuve : ordre des places, cible au toucher, rejeu à l'ouverture, carte rangée pendant que je me cache, suite ignorée pendant le départ → détectés ; publié par GitHub Actions et vérifié en ligne (partie à 3 bots jouée au toucher, 0 erreur) |
 | 2026-12-04 | 4.7 | ✅ | ✅ 256/256 | — | simulation 10 000 manches/table identique avant/après ; 8 parties jouées à l'écran avec « Piocher » ; pas de vérification dans Chrome (limite d'usage atteinte) |
 | 2026-12-05 | 4.8 | ✅ | ✅ 264/264 | — | 4.7 vérifié dans Chrome ; bilan vérifié dans Chrome (6 joueurs) ; contre-épreuve : vainqueur de la dernière manche mis en avant en fin de partie, gains comptés depuis zéro → détectés |
+| 2026-12-05 | 4.9 | ✅ | ✅ 267/267 | — | Pistolero ivre d'un bot rejoué dans Chrome depuis une sauvegarde préparée : phrase complétée au fil du coup ; contre-épreuve : phrase non complétée, suites les plus anciennes retirées d'abord → détectées |
