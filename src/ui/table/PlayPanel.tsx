@@ -125,11 +125,26 @@ function promptText({ view, names, interaction, draft }: PlayPanelProps): string
   }
 }
 
+/** Le coup en cours peut encore changer de carte. */
+function canChangeCard({ view, interaction, draft }: PlayPanelProps): boolean {
+  return view.step.kind === 'play' && interaction.kind !== 'wait' && draft.card !== null;
+}
+
+/** Bouton « Changer de carte » : retour au choix de la carte. */
+function BackButton({ onDraft }: PlayPanelProps) {
+  return (
+    <button type="button" className="link-button" onClick={() => onDraft(EMPTY_DRAFT)}>
+      ↩ Changer de carte
+    </button>
+  );
+}
+
 /**
- * Les réponses possibles : piocher, mode, carte nommée, bouton de confirmation (les cibles se
- * touchent sur la table).
+ * Les boutons du moment, en bas du panneau : piocher, mode du Pisteur, confirmation (les cibles se
+ * touchent sur la table, les planques dans la rue).
  */
-function Choices({ view, interaction, draft, onDraft, onSend }: PlayPanelProps) {
+function Choices(props: PlayPanelProps) {
+  const { view, interaction, draft, onDraft, onSend } = props;
   switch (interaction.kind) {
     case 'startTurn':
       return (
@@ -143,7 +158,7 @@ function Choices({ view, interaction, draft, onDraft, onSend }: PlayPanelProps) 
       const candidates = view.players.filter((p) => p.seat !== view.seat && p.alive && !p.protected).length;
       const look = Math.max(1, trackerLookCount(candidates));
       return (
-        <div className="choices" role="group" aria-label="Mode du Pisteur">
+        <div className="choices choices--split" role="group" aria-label="Mode du Pisteur">
           <button type="button" className="button" onClick={() => onDraft({ ...draft, mode: 'look', targets: [] })}>
             Regarder {look === 1 ? 'la carte d’un joueur' : `la carte de ${look} joueurs`}
           </button>
@@ -153,26 +168,13 @@ function Choices({ view, interaction, draft, onDraft, onSend }: PlayPanelProps) 
         </div>
       );
     }
-    case 'guess':
-      return (
-        <div className="guess-grid" role="group" aria-label="Cartes à nommer">
-          {interaction.allowed.map((card) => (
-            <button
-              key={card}
-              type="button"
-              className="guess-grid__card"
-              aria-label={cardLabel(card)}
-              onClick={() => onDraft({ ...draft, guess: card })}
-            >
-              <CardFace card={card} size="sm" />
-            </button>
-          ))}
-        </div>
-      );
     case 'confirm': {
       const danger = interaction.reason === 'loot';
+      // « Changer de carte » rejoint le bouton qui joue : les deux réponses possibles, côte à côte.
+      const back = canChangeCard(props);
       return (
-        <div className="choices">
+        <div className={`choices${back ? ' choices--back' : ''}`}>
+          {back && <BackButton {...props} />}
           <button
             type="button"
             className={`button button--primary${danger ? ' button--danger' : ''}`}
@@ -188,9 +190,30 @@ function Choices({ view, interaction, draft, onDraft, onSend }: PlayPanelProps) 
   }
 }
 
+/** Les cartes à nommer (Pistolero) ou à annoncer (Duelliste). */
+function GuessGrid({ interaction, draft, onDraft }: PlayPanelProps) {
+  if (interaction.kind !== 'guess') return null;
+  return (
+    <div className="guess-grid" role="group" aria-label="Cartes à nommer">
+      {interaction.allowed.map((card) => (
+        <button
+          key={card}
+          type="button"
+          className="guess-grid__card"
+          aria-label={cardLabel(card)}
+          onClick={() => onDraft({ ...draft, guess: card })}
+        >
+          <CardFace card={card} size="sm" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
- * L'effet de la carte choisie. `compact` (pendant La Planque) : 3 lignes, pour laisser la place aux
- * planques ; une tape le déplie ou le replie.
+ * L'effet de la carte choisie. `compact` : 3 lignes, une tape le déplie ou le replie ; pendant La
+ * Planque (la place va aux planques), au choix du mode du Pisteur (les boutons disent les deux
+ * choix) et à la confirmation (la consigne dit déjà le coup).
  */
 function Effect({ text, compact }: { text: string; compact: boolean }) {
   const [open, setOpen] = useState(false);
@@ -204,14 +227,18 @@ function Effect({ text, compact }: { text: string; compact: boolean }) {
 
 /** Le bas de l'écran : ma place, ma main et la question du moment. */
 export function PlayPanel(props: PlayPanelProps) {
-  const { view, interaction, draft, onDraft, info, error } = props;
+  const { view, interaction, draft, info, error } = props;
   const inPlay = view.step.kind === 'play' && interaction.kind !== 'wait';
   const shown = inPlay ? draft.card : info;
-  const canGoBack = inPlay && draft.card !== null;
+  const compact = interaction.kind === 'cells' || interaction.kind === 'mode' || interaction.kind === 'confirm';
+  // À la confirmation, « Changer de carte » est en bas, à côté du bouton qui joue.
+  const backHere = canChangeCard(props) && interaction.kind !== 'confirm';
   const prompt = promptText(props);
   const danger = interaction.kind === 'confirm' && interaction.reason === 'loot';
   // Éliminé : rien à faire jusqu'à la manche suivante, sauf regarder… ou passer.
   const out = interaction.kind === 'wait' && view.round !== null && view.players[view.seat]?.alive === false;
+  const actions =
+    interaction.kind === 'startTurn' || interaction.kind === 'mode' || interaction.kind === 'confirm' || (out && props.pending) || error !== null;
   return (
     <section className="me" aria-label="Ton jeu">
       <MySeat {...props} />
@@ -221,31 +248,33 @@ export function PlayPanel(props: PlayPanelProps) {
           {prompt !== null && <p className={`prompt${danger ? ' prompt--danger' : ''}`}>{frenchSpaces(prompt)}</p>}
           {/* Pour nommer une carte, la grille prend la place : l'effet a été lu juste avant. */}
           {shown !== null && view.hand.includes(shown) && interaction.kind !== 'guess' && (
-            <Effect key={shown} text={frenchSpaces(cardEffect(shown, view.table))} compact={interaction.kind === 'cells'} />
+            <Effect key={shown} text={frenchSpaces(cardEffect(shown, view.table))} compact={compact} />
           )}
           {interaction.kind === 'wait' && view.hand.length > 0 && info === null && (
             <p className="hint">Touche une carte pour lire son effet, un joueur pour voir ses cartes jouées.</p>
           )}
           {out && <p className="prompt">Tu es hors jeu pour cette manche&nbsp;: les autres la finissent sans toi.</p>}
-          {canGoBack && (
-            <button type="button" className="link-button" onClick={() => onDraft(EMPTY_DRAFT)}>
-              ↩ Changer de carte
-            </button>
-          )}
+          {backHere && <BackButton {...props} />}
         </div>
       </div>
-      <Choices {...props} />
-      {out && props.pending && (
-        <div className="choices">
-          <button type="button" className="button button--primary" onClick={props.onSkip}>
-            Voir la fin de la manche ⏩
-          </button>
+      <GuessGrid {...props} />
+      {/* L'action du moment reste à l'écran : quand la table défile (petit écran), elle se colle en bas. */}
+      {actions && (
+        <div className="me__actions">
+          {error !== null && (
+            <p className="error" role="alert">
+              {frenchSpaces(error)}
+            </p>
+          )}
+          <Choices {...props} />
+          {out && props.pending && (
+            <div className="choices">
+              <button type="button" className="button button--primary" onClick={props.onSkip}>
+                Voir la fin de la manche ⏩
+              </button>
+            </div>
+          )}
         </div>
-      )}
-      {error !== null && (
-        <p className="error" role="alert">
-          {frenchSpaces(error)}
-        </p>
       )}
     </section>
   );

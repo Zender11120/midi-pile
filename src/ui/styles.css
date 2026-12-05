@@ -136,6 +136,22 @@ h3 {
   flex-direction: column;
 }
 
+/* Deux choix côte à côte (mode du Pisteur) : l'intitulé passe à la ligne, pas le bouton. */
+.choices--split > .button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* « Changer de carte » à gauche, le bouton qui joue à droite. */
+.choices--back {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.choices--back > .button {
+  min-width: 8rem;
+}
+
 /* ---------------------------------------------------------------- Cartes */
 
 .card {
@@ -919,6 +935,22 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+}
+
+/*
+ * L'action du moment (piocher, jouer, choisir le mode…) reste à l'écran : quand la table défile
+ * (petit écran, barres du navigateur), elle se colle au bas de l'écran, sur le fond du panneau.
+ */
+.me__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-bottom: -0.45rem;
+  padding-bottom: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  background: #fff7e6;
 }
 
 .me__seat {
