@@ -101,7 +101,7 @@ export function RoundEnd({ view, gains, onNext, onJournal }: RoundEndProps & { o
         <Contracts view={view} />
         <Scores view={view} gains={gains} highlight={result.winners} />
         <p className="hint">Objectif&nbsp;: {nuggets(view.table.targetNuggets)}.</p>
-        <div className="choices">
+        <div className="choices sheet__footer">
           <button type="button" className="button" onClick={onJournal}>
             Journal
           </button>
@@ -126,7 +126,7 @@ export function GameOver({ view, gains, onReplay, onHome }: RoundEndProps & { on
         <Hands view={view} />
         <Scores view={view} gains={gains} highlight={winner === null ? [] : [winner]} />
         <p className="hint">Objectif&nbsp;: {nuggets(view.table.targetNuggets)}.</p>
-        <div className="choices">
+        <div className="choices sheet__footer">
           <button type="button" className="button" onClick={onHome}>
             Accueil
           </button>

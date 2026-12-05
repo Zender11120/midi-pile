@@ -1196,6 +1196,15 @@ h3 {
   font-weight: bold;
 }
 
+/* Les boutons d'un bilan restent au bas de la fenêtre quand son contenu défile (petit écran). */
+.sheet__footer {
+  position: sticky;
+  bottom: calc(-1rem - env(safe-area-inset-bottom));
+  margin: 0 -1rem calc(-1rem - env(safe-area-inset-bottom));
+  padding: 0.6rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  background: var(--paper);
+}
+
 .menu {
   display: flex;
   flex-direction: column;
