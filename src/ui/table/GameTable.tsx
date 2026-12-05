@@ -259,6 +259,8 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         onSeat={onSeat}
         aimed={aimed.includes(view.seat)}
         error={error}
+        pending={snap.pending}
+        onSkip={() => client.skip()}
       />
 
       {duel !== null && (

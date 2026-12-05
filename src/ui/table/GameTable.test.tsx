@@ -250,9 +250,39 @@ describe('table de jeu : affichage', () => {
     render(<GameTable client={game} onHome={() => {}} onReplay={() => {}} />);
     const skip = screen.getByRole('button', { name: 'Passer ⏩' });
     expect(screen.queryByText('À toi de jouer.')).toBeNull();
+    // Encore en jeu : pas de « Voir la fin de la manche », réservé à qui est hors jeu.
+    expect(screen.queryByRole('button', { name: 'Voir la fin de la manche ⏩' })).toBeNull();
     await tap(skip);
     expect(screen.queryByRole('button', { name: 'Passer ⏩' })).toBeNull();
     expect(game.getSnapshot().pending).toBe(false);
+  });
+
+  it('hors jeu, je peux voir la fin de la manche tout de suite', async () => {
+    // Une vraie partie, bots retenus par une minuterie à la main, jusqu'à mon élimination.
+    const callbacks: (() => void)[] = [];
+    const timer: Timer = { set: (callback) => callbacks.push(callback), clear: () => {} };
+    let game: SoloGame | null = null;
+    for (let i = 0; game === null && i < 50; i++) {
+      const candidate = createSoloGame(newSoloSave({ bots: 4, duelMode: 'raw' }, `hors-jeu-${i}`), { timer });
+      const rng = seedRng(`hors-jeu-${i}`);
+      for (let guard = 0; guard < 400; guard++) {
+        const { view, pending } = candidate.getSnapshot();
+        if (view.step.kind === 'newRound' || view.step.kind === 'gameOver') break;
+        if (view.players[0]?.alive === false && pending) {
+          game = candidate;
+          break;
+        }
+        if (pending) callbacks.splice(0).at(-1)?.();
+        else await candidate.send(randomAction(view, rng));
+      }
+    }
+    if (game === null) throw new Error('aucune élimination trouvée');
+    render(<GameTable client={game} onHome={() => {}} onReplay={() => {}} />);
+    expect(screen.getByText('Tu es hors jeu pour cette manche : les autres la finissent sans toi.')).toBeDefined();
+    await tap(screen.getByRole('button', { name: 'Voir la fin de la manche ⏩' }));
+    expect(game.getSnapshot().pending).toBe(false);
+    expect(['newRound', 'gameOver']).toContain(game.getSnapshot().view.step.kind);
+    expect(screen.queryByRole('button', { name: 'Voir la fin de la manche ⏩' })).toBeNull();
   });
 
   it('un faux départ au Dégainé est envoyé comme tel', async () => {

@@ -28,6 +28,10 @@ export interface PlayPanelProps {
   /** Je suis visé par le coup en cours. */
   aimed: boolean;
   error: string | null;
+  /** D'autres joueurs vont jouer avant ma prochaine décision. */
+  pending: boolean;
+  /** Les fait jouer tout de suite. */
+  onSkip: () => void;
 }
 
 /** Ma place, en bas de la table : une tape montre mes cartes jouées. */
@@ -206,6 +210,8 @@ export function PlayPanel(props: PlayPanelProps) {
   const canGoBack = inPlay && draft.card !== null;
   const prompt = promptText(props);
   const danger = interaction.kind === 'confirm' && interaction.reason === 'loot';
+  // Éliminé : rien à faire jusqu'à la manche suivante, sauf regarder… ou passer.
+  const out = interaction.kind === 'wait' && view.round !== null && view.players[view.seat]?.alive === false;
   return (
     <section className="me" aria-label="Ton jeu">
       <MySeat {...props} />
@@ -220,6 +226,7 @@ export function PlayPanel(props: PlayPanelProps) {
           {interaction.kind === 'wait' && view.hand.length > 0 && info === null && (
             <p className="hint">Touche une carte pour lire son effet, un joueur pour voir ses cartes jouées.</p>
           )}
+          {out && <p className="prompt">Tu es hors jeu pour cette manche : les autres la finissent sans toi.</p>}
           {canGoBack && (
             <button type="button" className="link-button" onClick={() => onDraft(EMPTY_DRAFT)}>
               ↩ Changer de carte
@@ -228,6 +235,13 @@ export function PlayPanel(props: PlayPanelProps) {
         </div>
       </div>
       <Choices {...props} />
+      {out && props.pending && (
+        <div className="choices">
+          <button type="button" className="button button--primary" onClick={props.onSkip}>
+            Voir la fin de la manche ⏩
+          </button>
+        </div>
+      )}
       {error !== null && (
         <p className="error" role="alert">
           {error}

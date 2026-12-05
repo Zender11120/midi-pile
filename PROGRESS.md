@@ -184,6 +184,10 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   plus compacte ; pendant le choix des planques, l'effet de la carte tient en 3 lignes (une tape le
   déplie) ; chaque planque garde au moins 2,5rem (40 px) de haut, la table défilant au besoin.
   Résultat : 44 px en 375 × 667, 38 px en 360 × 640 (6 joueurs) ; 61 px et 47 px à 4 joueurs.
+- ✅ 4.11 Hors jeu en cours de manche : le bas de l'écran ne disait plus rien. Il le dit (« Tu es
+  hors jeu pour cette manche : les autres la finissent sans toi. ») et propose « Voir la fin de la
+  manche ⏩ », qui fait jouer les bots tout de suite (comme « Passer », en plus visible) ; le dernier
+  coup reste posé sur la table, puis vient le bilan.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -223,3 +227,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.8 | ✅ | ✅ 264/264 | — | 4.7 vérifié dans Chrome ; bilan vérifié dans Chrome (6 joueurs) ; contre-épreuve : vainqueur de la dernière manche mis en avant en fin de partie, gains comptés depuis zéro → détectés |
 | 2026-12-05 | 4.9 | ✅ | ✅ 267/267 | — | Pistolero ivre d'un bot rejoué dans Chrome depuis une sauvegarde préparée : phrase complétée au fil du coup ; contre-épreuve : phrase non complétée, suites les plus anciennes retirées d'abord → détectées |
 | 2026-12-05 | 4.10 | ✅ | ✅ 268/268 | — | hauteur des planques mesurée dans Chrome avant/après (2, 4 et 6 joueurs ; 390 × 844, 375 × 667, 360 × 640) ; effet déplié puis replié, coup joué et planque choisie au toucher, 0 erreur |
+| 2026-12-05 | 4.11 | ✅ | ✅ 269/269 | — | élimination rejouée dans Chrome depuis une sauvegarde préparée : message, bouton, dernier coup puis bilan, 0 erreur ; contre-épreuve : bouton sans effet, bouton montré à un joueur encore en jeu → détectés |
