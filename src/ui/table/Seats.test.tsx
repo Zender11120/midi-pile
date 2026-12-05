@@ -62,6 +62,23 @@ describe('Autour de la table', () => {
     expect(within(seat('J3')).getByText('🥃 5-9')).toBeDefined();
   });
 
+  it('une place montre les dernières cartes jouées, les plus anciennes comptées à part', () => {
+    const state = table();
+    const round = state.round;
+    if (round === null) throw new Error('pas de manche');
+    // J3 (en face) a joué 8 cartes : sa place (une ligne) en montre 4, après « +4 ».
+    round.discards[2] = [CARD.barman, CARD.tracker, CARD.gunslinger, CARD.undertaker, CARD.duelist, CARD.cheater, CARD.barman, CARD.outlaw];
+    show(state);
+    const chips = seat('J3').querySelectorAll('.seat__discards .chip');
+    expect([...chips].map((chip) => chip.textContent)).toEqual(['+4', '7', '8', '5', '0']);
+    // Le nom de la place dit toujours tout.
+    expect(seat('J3').getAttribute('aria-label')).toContain(
+      'cartes jouées : Barman, Pisteur, Pistolero, Croque-mort, Duelliste, Tricheur, Barman, Hors-la-loi',
+    );
+    // Tant qu'elles tiennent, toutes sont montrées.
+    expect([...seat('J2').querySelectorAll('.seat__discards .chip')].map((chip) => chip.textContent)).toEqual(['5', '1']);
+  });
+
   it('une tape sur un joueur montre ses cartes jouées, dans l’ordre', async () => {
     show(table());
     await tap(seat('J2'));

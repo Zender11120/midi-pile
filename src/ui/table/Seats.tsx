@@ -9,7 +9,7 @@ import type { PlayerView, PublicPlayer, Seat } from '../../engine/types.ts';
 import { CardBack } from '../components/CardView.tsx';
 import { CARD_SHORT_FR } from '../text/cards.ts';
 import { nuggets } from '../text/format.ts';
-import { seatSpots } from './seating.ts';
+import { seatSpots, type Side } from './seating.ts';
 
 /** Places des adversaires dans l'ordre du tour, en partant du joueur qui suit. */
 export function opponentsInOrder(view: PlayerView): PublicPlayer[] {
@@ -94,13 +94,22 @@ export function SeatMarks({ player, view, aimed }: { player: PublicPlayer; view:
   );
 }
 
-/** Les cartes jouées d'un joueur, en pastilles de couleur (le détail s'ouvre d'une tape). */
-export function DiscardChips({ player }: { player: PublicPlayer }) {
-  if (player.discards.length === 0) return null;
+/** Pastilles de cartes jouées qu'une place montre au plus : une ligne en haut, deux sur les côtés. */
+export const CHIPS_MAX: Readonly<Record<Side, number>> = { top: 5, left: 6, right: 6 };
+
+/**
+ * Les cartes jouées d'un joueur, en pastilles de couleur (le détail s'ouvre d'une tape). Au-delà de
+ * `max`, les plus anciennes sont comptées dans une pastille « +k » : les plus récentes restent.
+ */
+export function DiscardChips({ player, max }: { player: PublicPlayer; max?: number }) {
+  const discards = player.discards;
+  if (discards.length === 0) return null;
+  const hidden = max === undefined || discards.length <= max ? 0 : discards.length - (max - 1);
   return (
     <span className="seat__discards">
-      {player.discards.map((card, i) => (
-        <span key={i} className={`chip card--v${card}`}>
+      {hidden > 0 && <span className="chip chip--more">+{hidden}</span>}
+      {discards.slice(hidden).map((card, i) => (
+        <span key={hidden + i} className={`chip card--v${card}`}>
           {card}
         </span>
       ))}
@@ -148,7 +157,7 @@ export function Seats({ view, aimed, candidates, onSeat }: SeatsProps) {
               <span className="seat__marks">
                 <SeatMarks player={player} view={view} aimed={isAimed} />
               </span>
-              <DiscardChips player={player} />
+              <DiscardChips player={player} max={CHIPS_MAX[spot.side]} />
             </button>
           </li>
         );

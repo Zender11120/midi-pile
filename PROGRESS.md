@@ -188,6 +188,11 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   hors jeu pour cette manche : les autres la finissent sans toi. ») et propose « Voir la fin de la
   manche ⏩ », qui fait jouer les bots tout de suite (comme « Passer », en plus visible) ; le dernier
   coup reste posé sur la table, puis vient le bilan.
+- ✅ 4.12 Noms des places toujours visibles (constat dans Chrome : le nom du joueur d'en face
+  disparaissait dès que ses cartes jouées passaient sur deux lignes). Le nom et les marques ne
+  rétrécissent plus ; au-delà de ce qui tient (5 pastilles en face, 6 sur les côtés), les plus
+  anciennes cartes jouées sont comptées dans une pastille « +k » et les plus récentes restent. La
+  fiche du joueur et le nom accessible de la place gardent la liste complète.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -228,3 +233,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.9 | ✅ | ✅ 267/267 | — | Pistolero ivre d'un bot rejoué dans Chrome depuis une sauvegarde préparée : phrase complétée au fil du coup ; contre-épreuve : phrase non complétée, suites les plus anciennes retirées d'abord → détectées |
 | 2026-12-05 | 4.10 | ✅ | ✅ 268/268 | — | hauteur des planques mesurée dans Chrome avant/après (2, 4 et 6 joueurs ; 390 × 844, 375 × 667, 360 × 640) ; effet déplié puis replié, coup joué et planque choisie au toucher, 0 erreur |
 | 2026-12-05 | 4.11 | ✅ | ✅ 269/269 | — | élimination rejouée dans Chrome depuis une sauvegarde préparée : message, bouton, dernier coup puis bilan, 0 erreur ; contre-épreuve : bouton sans effet, bouton montré à un joueur encore en jeu → détectés |
+| 2026-12-05 | 4.12 | ✅ | ✅ 270/270 | — | dans Chrome (4 et 6 joueurs ; 390 × 844, 375 × 667, 360 × 640) : noms masqués relevés à chaque coup de parties jouées vite, 2 cas avant, 0 après ; places chargées (7 cartes jouées) : « +3 » en face, « +2 » sur le côté, noms visibles ; contre-épreuve : une pastille de trop, plus anciennes montrées → détectées |

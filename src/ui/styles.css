@@ -227,6 +227,12 @@ h3 {
   text-align: center;
 }
 
+/* Les plus anciennes cartes jouées, comptées quand la place manque. */
+.chip--more {
+  background: #eadbbd;
+  color: var(--ink);
+}
+
 /* ---------------------------------------------------------------- Pastilles */
 
 .badge {
@@ -599,6 +605,12 @@ h3 {
   font-size: 0.78rem;
   text-align: left;
   cursor: pointer;
+}
+
+/* Le nom et les marques ne rétrécissent jamais : s'il manque de la place, c'est le bas qui est coupé. */
+.seat__name,
+.seat__marks {
+  flex: none;
 }
 
 .seat__name {
