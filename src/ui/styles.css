@@ -587,10 +587,12 @@ h3 {
   pointer-events: auto;
 }
 
+/* En face, une ou deux places : assez larges pour que les marques (pépites, carte, ivresse, dynamite…)
+   tiennent sur une ligne, sans pousser les cartes jouées hors de la place. */
 .seat--top {
   top: 0;
   left: calc(var(--at) * 100%);
-  width: min(8.5rem, 31%);
+  width: min(10.5rem, 46%);
   height: calc(var(--top-band) - 0.35rem);
   transform: translateX(-50%);
 }
@@ -600,6 +602,36 @@ h3 {
   top: calc(var(--top-band) + (100% - var(--top-band)) * var(--at));
   width: calc(var(--side-band) - 0.3rem);
   transform: translateY(-50%);
+}
+
+/* Deux places sur un même côté (6 joueurs) : chacune a sa moitié de la hauteur, coins du haut compris
+   (la place d'en face les laisse libres), et s'y centre. Une place plus haute que sa moitié reste collée
+   à son bord de la table (marges automatiques) : rien ne déborde de la table, et les deux places ne se
+   touchent que si, ensemble, elles dépassent toute sa hauteur. */
+.seat--paired {
+  height: calc(50% - 0.15rem);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.seat--paired.seat--upper {
+  top: 0;
+  transform: none;
+}
+
+.seat--paired.seat--lower {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+  transform: none;
+}
+
+.seat--paired .seat__button {
+  flex: none;
+  height: auto;
+  margin-block: auto;
+  pointer-events: auto;
 }
 
 .seat--left {
@@ -653,6 +685,19 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.15rem 0.25rem;
+}
+
+/* En face, la place a une hauteur fixe : ses marques restent sur une ligne (au pire, les dernières sont
+   coupées à droite), pour que ses cartes jouées ne soient jamais poussées hors de la place. */
+.seat--top .seat__marks {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+/* Aucune marque ne s'écrase (le dos des cartes deviendrait un trait) : c'est le bout de la ligne qui est coupé. */
+.seat--top .seat__marks > * {
+  flex: none;
 }
 
 .seat__discards {

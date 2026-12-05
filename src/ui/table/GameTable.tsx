@@ -134,10 +134,11 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
   const showingStory = story !== null && storyMark(story) > told;
 
   const tableRef = useRef<HTMLElement>(null);
-  const seatElement = useCallback(
-    (seat: Seat) => tableRef.current?.querySelector<HTMLElement>(`[data-seat="${seat}"]`) ?? null,
-    [],
-  );
+  // La place telle qu'on la voit : son bouton (une place sur le côté peut occuper une case plus grande).
+  const seatElement = useCallback((seat: Seat) => {
+    const place = tableRef.current?.querySelector<HTMLElement>(`[data-seat="${seat}"]`) ?? null;
+    return place?.querySelector<HTMLElement>('.seat__button') ?? place;
+  }, []);
 
   const send = useCallback(
     async (action: Action) => {

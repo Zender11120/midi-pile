@@ -139,6 +139,10 @@ export function Seats({ view, aimed, candidates, onSeat }: SeatsProps) {
         const candidate = candidates?.includes(player.seat) ?? false;
         const isAimed = aimed.includes(player.seat);
         const classes = ['seat', `seat--${spot.side}`];
+        // Deux places sur un même côté : chacune a sa moitié de la hauteur (voir styles.css).
+        if (spot.side !== 'top' && spots.filter((s) => s.side === spot.side).length > 1) {
+          classes.push('seat--paired', spot.at < 0.5 ? 'seat--upper' : 'seat--lower');
+        }
         if (!player.alive) classes.push('is-out');
         if (live && view.round?.current === player.seat) classes.push('is-current');
         if (acting.includes(player.seat)) classes.push('is-acting');

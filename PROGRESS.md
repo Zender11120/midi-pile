@@ -226,6 +226,21 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   « regarde la carte de Doc et celle de Mustang » (et non « la carte de Doc et Mustang », aussi dans
   la confirmation) ; « Cibles tirées au hasard : toi et Mustang » au pluriel ; l'explosion d'une
   dynamite n'enchaîne plus deux deux-points (« … explose sur les planques 2, 3 et 4. Victime : toi. »).
+- ✅ 4.20 Places des adversaires : plus de dernière carte jouée cachée, plus de places qui se
+  chevauchent ou débordent de la table. La place d'en face s'élargit (jusqu'à 10,5rem, 46 % de la
+  table) et garde ses marques sur une ligne : au pire, les dernières marques sont coupées à droite,
+  jamais ses cartes jouées. À 6 joueurs, les deux places d'un même côté ont chacune leur moitié de
+  la hauteur (coins du haut compris) et s'y centrent ; une place plus haute que sa moitié reste
+  collée à son bord. La carte posée vise le bouton de la place, sa partie visible. Mesuré dans
+  Chrome, en parties solo réelles :
+  - avant : dernière carte cachée 9 à 10 fois par partie à 360 × 640 et 375 × 667 ; à 320 × 568,
+    76 relevés sur 144 ; chevauchement jusqu'à 26 px, débord de 16 px ;
+  - après : 0 sur 1 211 relevés, dans 7 configurations de 3 à 6 joueurs.
+  Pire cas fabriqué (toutes les marques à la fois, le nom le plus long partout, pastilles au
+  maximum) : la place d'en face garde ses cartes jouées. Deux places de côté de 160 px se touchent
+  encore sur une table de moins de 325 px. Ce cas est inaccessible en solo : seul « La Fouine »
+  tient sur deux lignes, et les places réelles ne dépassent pas 121 px. Tapes vérifiées : la
+  fiche s'ouvre, le vide autour d'une place n'ouvre rien.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -275,3 +290,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.17 | ✅ | ✅ 277/277 | — | dans Chrome, en 360 × 560 à 6 joueurs (parties jouées au toucher) : boutons du bilan de manche masqués 4 fois sur 4 avant (jusqu'à 74 px), 0 sur 2 après ; fin de partie : 0 sur 1 ; captures du bilan en haut et défilé : boutons toujours en bas, toutes les lignes lisibles en faisant défiler |
 | 2026-12-05 | 4.18 | ✅ | ✅ 278/278 | — | dans Chrome, grille relevée à son arrivée : en 360 × 560 (4 et 6 joueurs), la table descend de 61 à 70 px et la grille est entière (avant : jusqu'à 84 px sous l'écran) ; en 360 × 640 et 390 × 844, aucun défilement ; capture en 360 × 560 : grille entière, place visée visible ; contre-épreuve : grille sans défilement → détectée |
 | 2026-12-05 | 4.19 | ✅ | ✅ 280/280 | — | contre-épreuve : « la carte de A et B », cibles au singulier, double deux-points de l'explosion, ancienne confirmation du Pisteur → détectés |
+| 2026-12-05 | 4.20 | ✅ | ✅ 281/281 | — | contre-épreuve : haut et bas inversés, places seules appariées, jamais appariées → détectés ; carte posée visant l'ancienne case (tablette 768 × 1024) → 14 trajets sur 22 à la mauvaise taille, 0 avec la correction |

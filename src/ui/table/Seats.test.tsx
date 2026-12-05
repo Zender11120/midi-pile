@@ -63,6 +63,23 @@ describe('Autour de la table', () => {
     expect(within(seat('J3')).getByText('🥃 5-9')).toBeDefined();
   });
 
+  it('à 6 joueurs, les deux places de chaque côté ont chacune leur moitié de la hauteur ; seules, elles restent centrées', () => {
+    const six = scenario({ players: 6, hands: [[CARD.barman, CARD.tracker], [CARD.loot], [CARD.duelist], [CARD.cheater], [CARD.outlaw], [CARD.undertaker]] });
+    show(six);
+    const items = within(seats()).getAllByRole('listitem');
+    // Dans l'ordre du tour : à gauche de bas en haut, en face, puis à droite de haut en bas.
+    expect(items.map((li) => li.className.split(' ').slice(1, 4).join(' '))).toEqual([
+      'seat--left seat--paired seat--lower',
+      'seat--left seat--paired seat--upper',
+      'seat--top',
+      'seat--right seat--paired seat--upper',
+      'seat--right seat--paired seat--lower',
+    ]);
+    cleanup();
+    show(table());
+    expect(within(seats()).getAllByRole('listitem').some((li) => li.className.includes('seat--paired'))).toBe(false);
+  });
+
   it('une place montre les dernières cartes jouées, les plus anciennes comptées à part', () => {
     const state = table();
     const round = state.round;
