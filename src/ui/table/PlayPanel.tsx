@@ -2,7 +2,7 @@
  * Le bas de l'écran : ma place (pépites, état, cartes jouées), ma main et la question du moment
  * (carte, mode, cible, carte nommée, confirmation). Les planques, elles, se touchent dans la rue.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CARD, type Card } from '../../engine/cards.ts';
 import { trackerLookCount } from '../../engine/targeting.ts';
 import type { Action, PlayerView, Seat } from '../../engine/types.ts';
@@ -191,10 +191,22 @@ function Choices(props: PlayPanelProps) {
 }
 
 /** Les cartes à nommer (Pistolero) ou à annoncer (Duelliste). */
-function GuessGrid({ interaction, draft, onDraft }: PlayPanelProps) {
+function GuessGrid(props: PlayPanelProps) {
+  return props.interaction.kind === 'guess' ? <GuessCards {...props} /> : null;
+}
+
+/**
+ * La grille elle-même. Sur un écran très bas, elle dépasserait sous le bas de l'écran : à son
+ * arrivée, la table défile juste assez pour la montrer en entier (rien ne bouge si elle tient).
+ */
+function GuessCards({ interaction, draft, onDraft }: PlayPanelProps) {
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    grid.current?.scrollIntoView?.({ block: 'nearest' });
+  }, []);
   if (interaction.kind !== 'guess') return null;
   return (
-    <div className="guess-grid" role="group" aria-label="Cartes à nommer">
+    <div className="guess-grid" role="group" aria-label="Cartes à nommer" ref={grid}>
       {interaction.allowed.map((card) => (
         <button
           key={card}

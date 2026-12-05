@@ -4,7 +4,7 @@
  * La table est branchée sur un client figé, construit à partir d'une vraie situation de jeu.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CARD, type Card } from '../../engine/cards.ts';
 import { scenario } from '../../engine/testing.ts';
 import type { Action, GameState } from '../../engine/types.ts';
@@ -75,6 +75,27 @@ describe('mon coup, en bas de l’écran', () => {
     expect(sideBySide(screen.getByRole('button', { name: '↩ Changer de carte' }), screen.getByRole('button', { name: 'Jouer' }))).toBe(true);
     await tap(screen.getByRole('button', { name: 'Jouer' }));
     expect(sent).toEqual([{ type: 'play', seat: 0, card: CARD.gunslinger, target: 1, guess: CARD.loot }]);
+  });
+
+  it('la grille des cartes à nommer se montre en entier à son arrivée (écran très bas)', async () => {
+    const original = Element.prototype.scrollIntoView;
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      show(table([CARD.gunslinger, CARD.barman]));
+      await tap(handCard(CARD.gunslinger));
+      expect(scroll).not.toHaveBeenCalled();
+      await tap(screen.getByRole('button', { name: /^J2 :/ }));
+      // La grille demande à être amenée à l'écran, au plus près (rien ne bouge si elle tient déjà).
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scroll.mock.contexts[0]).toBe(screen.getByRole('group', { name: 'Cartes à nommer' }));
+      // Choisir une carte ne fait plus défiler.
+      await tap(within(screen.getByRole('group', { name: 'Cartes à nommer' })).getByRole('button', { name: cardLabel(CARD.loot) }));
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 
   it('le Pisteur : l’effet tient en 3 lignes au-dessus de ses deux choix', async () => {

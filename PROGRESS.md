@@ -219,6 +219,9 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 - ✅ 4.17 Les boutons des bilans restent au bas de leur fenêtre (« Journal » / « Manche suivante »,
   « Accueil » / « Rejouer ») : sur un écran bas, le tableau des pépites défile dessous, comme sous
   l'en-tête des autres fenêtres.
+- ✅ 4.18 Sur un écran très bas (360 × 560 : petit téléphone dans le navigateur, barres affichées), la
+  grille des cartes à nommer dépassait encore jusqu'à 84 px. À son arrivée, la table défile juste
+  assez pour la montrer en entier ; rien ne bouge quand elle tient déjà.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -266,3 +269,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.15 | ✅ | ✅ 277/277 | — | boutons d'action masqués relevés à chaque décision de parties jouées au toucher dans Chrome (7 configurations : 360 × 640 à 2, 4 et 6 joueurs, 375 × 667 à 4 et 6, 390 × 844 et 412 × 915 à 6) : « Jouer » jusqu'à 96 px sous l'écran avant, 0 après ; choix du Pisteur 35 px → 0 ; restent la grille des cartes à nommer (18 px) et le bilan à 6 joueurs (2 px) ; en 360 × 560, la rangée d'action reste collée en bas (sans la règle `sticky`, ses boutons passent sous l'écran) ; contre-épreuve : effet replié seulement pendant La Planque, « Changer de carte » laissé sous la consigne → détectés |
 | 2026-12-05 | 4.16 | ✅ | ✅ 277/277 | — | grille relevée à chaque carte à nommer de parties jouées au toucher dans Chrome (les 7 configurations de 4.15, sur un build figé) : seconde rangée jusqu'à 18 px sous l'écran avant, 0 après (30 grilles) ; capture en 360 × 640 à 4 joueurs : les deux rangées et « Changer de carte » visibles, aucun autre bouton d'action masqué |
 | 2026-12-05 | 4.17 | ✅ | ✅ 277/277 | — | dans Chrome, en 360 × 560 à 6 joueurs (parties jouées au toucher) : boutons du bilan de manche masqués 4 fois sur 4 avant (jusqu'à 74 px), 0 sur 2 après ; fin de partie : 0 sur 1 ; captures du bilan en haut et défilé : boutons toujours en bas, toutes les lignes lisibles en faisant défiler |
+| 2026-12-05 | 4.18 | ✅ | ✅ 278/278 | — | dans Chrome, grille relevée à son arrivée : en 360 × 560 (4 et 6 joueurs), la table descend de 61 à 70 px et la grille est entière (avant : jusqu'à 84 px sous l'écran) ; en 360 × 640 et 390 × 844, aucun défilement ; capture en 360 × 560 : grille entière, place visée visible ; contre-épreuve : grille sans défilement → détectée |

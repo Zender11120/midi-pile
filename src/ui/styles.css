@@ -1085,6 +1085,8 @@ h3 {
   grid-template-columns: repeat(5, 1fr);
   justify-items: center;
   gap: 0.3rem;
+  /* Amenée à l'écran sur un écran très bas : un peu d'air sous la dernière rangée. */
+  scroll-margin-bottom: 0.6rem;
 }
 
 .guess-grid__card {
