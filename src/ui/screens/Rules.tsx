@@ -5,7 +5,7 @@ import { ALL_CARDS, CARD_NAME_FR, ROLES } from '../../engine/cards.ts';
 import { range } from '../../engine/util.ts';
 import { CardFace } from '../components/CardView.tsx';
 import { cardEffect, highLowText } from '../text/cards.ts';
-import { nuggets } from '../text/format.ts';
+import { frenchSpaces, nuggets } from '../text/format.ts';
 
 const COUNTS = range(MAX_PLAYERS - MIN_PLAYERS + 1).map((i) => (i + MIN_PLAYERS) as PlayerCount);
 
@@ -105,8 +105,8 @@ export function RulesContent({ initialPlayers = 4 }: { initialPlayers?: PlayerCo
       <section>
         <h2>Le but</h2>
         <p>
-          Chaque manche gagnée rapporte {nuggets(RULES.roundWinNuggets)}. La partie se gagne en atteignant l’objectif : {targets}.
-          Si plusieurs joueurs l’atteignent, le plus riche gagne ; en cas d’égalité, on joue une manche de plus.
+          Chaque manche gagnée rapporte {nuggets(RULES.roundWinNuggets)}. La partie se gagne en atteignant l’objectif&nbsp;: {targets}.
+          Si plusieurs joueurs l’atteignent, le plus riche gagne&nbsp;; en cas d’égalité, on joue une manche de plus.
         </p>
       </section>
 
@@ -114,7 +114,7 @@ export function RulesContent({ initialPlayers = 4 }: { initialPlayers?: PlayerCo
         <h2>Mise en place</h2>
         <p>
           On mélange la pioche et on retire 1 carte face cachée (à 2 joueurs, on en retire aussi 3 face visible). Chacun reçoit 1
-          carte et se cache dans une planque de la rue, au hasard. Les planques sont secrètes : chacun ne voit que la sienne, et
+          carte et se cache dans une planque de la rue, au hasard. Les planques sont secrètes&nbsp;: chacun ne voit que la sienne, et
           plusieurs joueurs peuvent partager la même. Le gagnant de la manche précédente commence.
         </p>
       </section>
@@ -124,9 +124,9 @@ export function RulesContent({ initialPlayers = 4 }: { initialPlayers?: PlayerCo
         <ol>
           <li>Tes dynamites posées explosent.</li>
           <li>Ta protection (Croque-mort) prend fin.</li>
-          <li>Tu pioches : tu as 2 cartes.</li>
+          <li>Tu pioches&nbsp;: tu as 2 cartes.</li>
           <li>Tu joues l’une des deux et tu appliques son effet.</li>
-          <li>Tu choisis ta planque : tu y restes jusqu’à ton prochain tour.</li>
+          <li>Tu choisis ta planque&nbsp;: tu y restes jusqu’à ton prochain tour.</li>
         </ol>
         <p>
           Une carte ciblée vise un autre joueur, jamais un joueur intouchable. Sans cible possible, elle est jouée sans effet.
@@ -135,10 +135,10 @@ export function RulesContent({ initialPlayers = 4 }: { initialPlayers?: PlayerCo
 
       <section>
         <h2>Fin de la manche</h2>
-        <p>La manche s’arrête quand il ne reste qu’un survivant, ou quand la pioche est vide au début d’un tour : c’est Midi.</p>
+        <p>La manche s’arrête quand il ne reste qu’un survivant, ou quand la pioche est vide au début d’un tour&nbsp;: c’est Midi.</p>
         <ul>
           <li>
-            Si un survivant garde le Hors-la-loi, il gagne… sauf si un Chasseur de primes vivant a un contrat sur lui : la capture
+            Si un survivant garde le Hors-la-loi, il gagne… sauf si un Chasseur de primes vivant a un contrat sur lui&nbsp;: la capture
             fait gagner le Chasseur.
           </li>
           <li>Sinon, la plus forte carte gagne. En cas d’égalité, la plus forte somme des cartes défaussées pendant la manche.</li>
@@ -169,35 +169,36 @@ export function RulesContent({ initialPlayers = 4 }: { initialPlayers?: PlayerCo
                 <h3>
                   {card} · {CARD_NAME_FR[card]}
                 </h3>
-                <p>{cardEffect(card, table)}</p>
+                <p>{frenchSpaces(cardEffect(card, table))}</p>
               </div>
             </li>
           ))}
         </ul>
         <p>
-          Ivre : la carte {highLowText(true)} ou {highLowText(false)} est annoncée à tous. L’ivresse dure jusqu’à ta prochaine carte
-          ciblée (ou la fin de la manche) ; sa cible est tirée au hasard et montrée avant que tu nommes une carte.
+          Ivre&nbsp;: la carte {highLowText(true)} ou {highLowText(false)} est annoncée à tous. L’ivresse dure jusqu’à ta prochaine carte
+          ciblée (ou la fin de la manche)&nbsp;; sa cible est tirée au hasard et montrée avant que tu nommes une carte.
         </p>
       </section>
 
       <section>
         <h2>La Planque</h2>
         <p>
-          Tirer, piéger, servir, inspecter ou se cacher : touche les planques de la rue, une tape chacune. Le choix part dès la
-          dernière tape ; touche à nouveau une planque pour la retirer.
+          Tirer, piéger, servir, inspecter ou se cacher&nbsp;: touche les planques de la rue, une tape chacune. Le choix part dès la
+          dernière tape&nbsp;; touche à nouveau une planque pour la retirer.
         </p>
       </section>
 
       <section>
         <h2>Le Dégainé</h2>
         <p>
-          Le signal tombe entre {RULES.duel.signalDelayMinMs / 1000} et {RULES.duel.signalDelayMaxMs / 1000} secondes après « Prêt
-          ». Tape dès qu’il s’affiche : taper trop tôt fait perdre. Score : ton temps, moins {RULES.duel.msPerCardValue} ms par
+          Le signal tombe entre {RULES.duel.signalDelayMinMs / 1000} et {RULES.duel.signalDelayMaxMs / 1000} secondes après
+          «&nbsp;Prêt&nbsp;». Tape dès qu’il s’affiche&nbsp;: taper trop tôt fait perdre. Score&nbsp;: ton temps, moins{' '}
+          {RULES.duel.msPerCardValue} ms par
           point de la carte que tu gardes, moins {RULES.duel.rightGuessBonusMs} ms pour le duelliste qui a bien annoncé la carte
           adverse. Le plus petit score gagne.
         </p>
         <p>
-          Option « médiane » : chaque temps est comparé à la médiane de tes {RULES.duel.medianWindow} derniers Dégainés (
+          Option «&nbsp;médiane&nbsp;»&nbsp;: chaque temps est comparé à la médiane de tes {RULES.duel.medianWindow} derniers Dégainés (
           {RULES.duel.defaultMedianMs} ms sans historique) plutôt qu’en valeur brute.
         </p>
       </section>

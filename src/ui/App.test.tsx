@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { KEYS, loadSave, loadSettings, memoryStore } from '../solo/index.ts';
 import { App } from './App.tsx';
 import { routeFromHash } from './router.ts';
+import { pageSpacingFaults } from './text/testing.ts';
 
 beforeEach(() => {
   window.location.hash = '';
@@ -22,6 +23,7 @@ describe('application', () => {
     expect(screen.getByRole('heading', { name: 'Midi pile' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Reprendre la partie' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Nouvelle partie solo' })).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
   });
 
   it('lance une partie solo avec les réglages choisis, puis la reprend après un rechargement', async () => {
@@ -32,6 +34,7 @@ describe('application', () => {
     await tap(screen.getByRole('button', { name: '2 bots' }));
     await tap(screen.getByRole('radio', { name: /Chacun contre sa médiane/ }));
     expect(screen.getByText(/Partie à 3 joueurs/)).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
     await tap(screen.getByRole('button', { name: 'Commencer' }));
     expect(window.location.hash).toBe('#/solo');
     expect(screen.getByRole('group', { name: 'Ta main' })).toBeDefined();
@@ -58,6 +61,7 @@ describe('application', () => {
     await tap(screen.getByRole('button', { name: /^Accueil/ }));
     await tap(screen.getByRole('button', { name: 'Nouvelle partie solo' }));
     expect(screen.getByText('La partie en cours sera remplacée.')).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
   });
 
   it('ouvre les règles, avec les chiffres de la table choisie et sans la règle cachée', async () => {
@@ -68,6 +72,11 @@ describe('application', () => {
     await tap(screen.getByRole('button', { name: '6 joueurs' }));
     expect(screen.getByText(/puis tire : sur 6 planques si tu as nommé sa carte, sur 3 sinon/)).toBeDefined();
     expect(document.body.textContent).not.toMatch(/lourd/i);
+    // Typographie : les effets changent avec le nombre de joueurs, chaque table est relue.
+    for (const n of [2, 3, 4, 5, 6]) {
+      await tap(screen.getByRole('button', { name: `${n} joueurs` }));
+      expect(pageSpacingFaults(), `${n} joueurs`).toEqual([]);
+    }
     await tap(screen.getByRole('button', { name: '↩ Retour' }));
     expect(screen.getByRole('heading', { name: 'Midi pile' })).toBeDefined();
   });

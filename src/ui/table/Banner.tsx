@@ -1,5 +1,6 @@
 import type { ClientSnapshot, LogEntry } from '../../client/types.ts';
 import type { EventType, Seat } from '../../engine/types.ts';
+import { frenchSpaces } from '../text/format.ts';
 import { describeEvent, type JournalLine } from '../text/journal.ts';
 import { statusText } from '../text/prompts.ts';
 
@@ -29,7 +30,7 @@ export function Banner({ snap, names, onSkip }: { snap: ClientSnapshot; names: r
   return (
     <section className="banner" aria-live="polite">
       <div className="banner__status">
-        <span>{statusText(snap.view, names)}</span>
+        <span>{frenchSpaces(statusText(snap.view, names))}</span>
         {snap.pending && (
           <button type="button" className="link-button" onClick={onSkip}>
             Passer ⏩
@@ -39,7 +40,7 @@ export function Banner({ snap, names, onSkip }: { snap: ClientSnapshot; names: r
       <ol className="banner__lines">
         {lines.map((line) => (
           <li key={line.id} className={`line line--${line.tone}${line.batch === lastBatch ? ' is-new' : ''}`}>
-            {line.text}
+            {frenchSpaces(line.text)}
           </li>
         ))}
       </ol>

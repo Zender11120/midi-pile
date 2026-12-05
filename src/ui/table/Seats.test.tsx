@@ -9,6 +9,7 @@ import { CARD } from '../../engine/cards.ts';
 import { scenario } from '../../engine/testing.ts';
 import type { GameState } from '../../engine/types.ts';
 import { cardLabel } from '../text/cards.ts';
+import { pageSpacingFaults } from '../text/testing.ts';
 import { GameTable } from './GameTable.tsx';
 import { frozenClient } from './testClient.ts';
 
@@ -96,6 +97,7 @@ describe('Autour de la table', () => {
     const drunk = screen.getByRole('dialog', { name: 'Cartes jouées par J3' });
     expect(within(drunk).getByText(/^Ivre : sa carte est haute \(5 à 9\)\./)).toBeDefined();
     expect(within(drunk).getByText('Aucune carte pour l’instant.')).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
   });
 
   it('ma place aussi : mes cartes jouées', async () => {
@@ -122,6 +124,7 @@ describe('Autour de la table', () => {
     await tap(seat('J4'));
     const sheet = screen.getByRole('dialog', { name: 'Cartes jouées par J4' });
     expect(within(sheet).getByText('Intouchable jusqu’à son prochain tour.')).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
     await tap(within(sheet).getByRole('button', { name: 'Fermer' }));
     await tap(within(grid).getByRole('button', { name: cardLabel(CARD.duelist) }));
     await tap(screen.getByRole('button', { name: 'Jouer' }));

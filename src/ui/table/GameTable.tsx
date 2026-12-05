@@ -13,6 +13,7 @@ import type { Action, EventType, PlayerView, Reaction, Seat } from '../../engine
 import { DuelOutcome, QuickDraw, type DuelReport } from '../../minigames/QuickDraw.tsx';
 import { RulesContent } from '../screens/Rules.tsx';
 import { cardLabel } from '../text/cards.ts';
+import { frenchSpaces } from '../text/format.ts';
 import { describeEvent } from '../text/journal.ts';
 import { cellsPrompt } from '../text/prompts.ts';
 import { useSnapshot } from '../useSnapshot.ts';
@@ -188,7 +189,7 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
         <span className="table__round">{round === null ? 'Midi pile' : `Manche ${round.number}`}</span>
         {round !== null && (
           <span className="clock" aria-label={`Pioche : ${round.deckCount} cartes`}>
-            🕛 {clockText(round.deckCount, view.step.kind === 'newRound' || view.step.kind === 'gameOver')}
+            🕛 {frenchSpaces(clockText(round.deckCount, view.step.kind === 'newRound' || view.step.kind === 'gameOver'))}
           </span>
         )}
         <span className="table__tools">
@@ -205,7 +206,7 @@ export function GameTable({ client, onHome, onReplay, signalDelay }: GameTablePr
 
       {round !== null && round.faceUp.length > 0 && (
         <p className="face-up" aria-label={`Retirées face visible : ${round.faceUp.map(cardLabel).join(', ')}`}>
-          Retirées face visible :{' '}
+          Retirées face visible&nbsp;:{' '}
           {round.faceUp.map((card, i) => (
             <span key={i} className={`chip card--v${card}`}>
               {card}

@@ -64,7 +64,7 @@ function tapAt(zone: HTMLElement, timeStamp: number): void {
 describe('Le Dégainé', () => {
   it('présente le duel et l’annonce avant « Prêt »', () => {
     setup();
-    expect(screen.getByRole('heading', { name: 'Dégainé contre Doc !' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Dégainé contre Doc\u00a0!' })).toBeDefined();
     expect(screen.getByText('Ton annonce : le Poseur de dynamite (3).')).toBeDefined();
   });
 
@@ -162,7 +162,7 @@ function showOutcome(r: DuelReport, duelMode: DuelMode = 'raw') {
 describe('Résultat du Dégainé', () => {
   it('annonce le vainqueur, les deux temps et la suite', () => {
     showOutcome(report(1, [241, 268], ['Doc est hors jeu pour la manche (duel perdu).']));
-    expect(screen.getByRole('heading', { name: 'Tu gagnes le duel !' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Tu gagnes le duel\u00a0!' })).toBeDefined();
     const times = screen.getByRole('list', { name: 'Temps du duel' });
     expect(times.textContent).toBe('Toi 241 msDoc 268 ms');
     expect(screen.getByText('Doc est hors jeu pour la manche (duel perdu).')).toBeDefined();

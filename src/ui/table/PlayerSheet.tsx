@@ -3,7 +3,7 @@ import { RULES } from '../../config/players.ts';
 import type { PlayerView, PublicPlayer, Seat } from '../../engine/types.ts';
 import { CardFace } from '../components/CardView.tsx';
 import { cardLabel, highLowText } from '../text/cards.ts';
-import { cellsText, nuggets } from '../text/format.ts';
+import { cellsText, frenchSpaces, nuggets } from '../text/format.ts';
 import { displayName } from './Seats.tsx';
 
 /** Ce qu'on sait de l'état d'un joueur, en phrases courtes. */
@@ -63,7 +63,7 @@ export function PlayerSheet({ view, seat, onClose }: { view: PlayerView; seat: S
         {facts.length > 0 && (
           <ul className="facts">
             {facts.map((fact) => (
-              <li key={fact}>{fact}</li>
+              <li key={fact}>{frenchSpaces(fact)}</li>
             ))}
           </ul>
         )}

@@ -200,6 +200,12 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
   ni une élimination « (tir du Pistolero) » ou « (duel perdu) » (« Magot défaussé » reste : sous une
   explosion, c'est la vraie raison) ; sur une rue basse (petits écrans), la carte posée resserre ses
   marges (requête de conteneur sur `.board`). Le journal garde les phrases complètes.
+- ✅ 4.14 Typographie française (constat dans Chrome : « la bonne / ! », le point d'exclamation
+  seul en début de ligne sur la carte posée). Espace insécable avant « : ; ! ? » et dans les
+  guillemets partout où le jeu écrit : carte posée, bandeau, journal, consignes, effets, fiches,
+  bilans, Dégainé, nouvelle partie, Règles. `frenchSpaces()` pour les textes calculés, `&nbsp;` dans
+  le JSX ; les tests d'interface relisent toute la page à chaque coup des parties jouées à l'écran,
+  dans chaque bilan, et dans les Règles pour chaque nombre de joueurs.
 - ⏸ Validation 2 (et questions propres au multijoueur) : en attente de l'utilisateur.
 
 ## Étape 5 : multijoueur
@@ -242,3 +248,4 @@ pour les cartes en un seul exemplaire. Rapport complet : `npm run sim`.
 | 2026-12-05 | 4.11 | ✅ | ✅ 269/269 | — | élimination rejouée dans Chrome depuis une sauvegarde préparée : message, bouton, dernier coup puis bilan, 0 erreur ; contre-épreuve : bouton sans effet, bouton montré à un joueur encore en jeu → détectés |
 | 2026-12-05 | 4.12 | ✅ | ✅ 270/270 | — | dans Chrome (4 et 6 joueurs ; 390 × 844, 375 × 667, 360 × 640) : noms masqués relevés à chaque coup de parties jouées vite, 2 cas avant, 0 après ; places chargées (7 cartes jouées) : « +3 » en face, « +2 » sur le côté, noms visibles ; contre-épreuve : une pastille de trop, plus anciennes montrées → détectées |
 | 2026-12-05 | 4.13 | ✅ | ✅ 272/272 | — | texte coupé mesuré à chaque coup dans Chrome : 53 px avant (390 × 844, 4 joueurs), 0 après sur 5 configurations (2, 4 et 6 joueurs ; jusqu'à 360 × 640 à 6 joueurs, récit de 257 caractères) ; vol de la carte relevé image par image : toujours devant les places et mon panneau (sans le z-index de `.board`, cachée 19 images : il est nécessaire) ; contre-épreuve : contexte ignoré, cause du Magot retirée → détectées |
+| 2026-12-05 | 4.14 | ✅ | ✅ 274/274 | ✅ 98 Ko (gzip) | plus de 50 extraits fautifs relevés avant correction ; « Contrats : » (bilan de manche) vu d'abord dans Chrome, d'où la relecture ajoutée à chaque bilan ; dans Chrome, page relue à chaque coup de parties à 4 et 6 joueurs : 0 faute ; contre-épreuve : bandeau sans insécables, une insécable retirée des Règles, `frenchSpaces` sans effet → détectées |

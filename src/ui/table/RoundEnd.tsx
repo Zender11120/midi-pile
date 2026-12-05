@@ -1,6 +1,6 @@
 import type { PlayerView, Seat } from '../../engine/types.ts';
 import { CardFace } from '../components/CardView.tsx';
-import { nuggets } from '../text/format.ts';
+import { frenchSpaces, nuggets } from '../text/format.ts';
 import { roundResultText } from '../text/journal.ts';
 
 /** « +3 », « −1 » (vrai signe moins). */
@@ -63,7 +63,7 @@ function Hands({ view }: { view: PlayerView }) {
           </li>
         ))}
       </ul>
-      {out.length > 0 && <p className="out-list">Hors jeu : {out.map((p) => nameOf(p.seat)).join(', ')}.</p>}
+      {out.length > 0 && <p className="out-list">Hors jeu&nbsp;: {out.map((p) => nameOf(p.seat)).join(', ')}.</p>}
     </>
   );
 }
@@ -74,7 +74,7 @@ function Contracts({ view }: { view: PlayerView }) {
   const nm = (seat: number) => (seat === view.seat ? 'toi' : (view.players[seat]?.name ?? '?'));
   return (
     <p className="contracts">
-      Contrats :{' '}
+      Contrats&nbsp;:{' '}
       {contracts
         .map((c) => `${c.hunter === view.seat ? 'Toi' : nm(c.hunter)} → ${nm(c.target)}${c.paid ? ' (prime payée)' : ''}`)
         .join(' · ')}
@@ -95,12 +95,12 @@ export function RoundEnd({ view, gains, onNext, onJournal }: RoundEndProps & { o
   return (
     <div className="overlay sheet-backdrop">
       <section className="sheet" role="dialog" aria-label={`Fin de la manche ${result.number}`}>
-        <h2>{result.reason === 'midi' ? 'Midi !' : 'Dernier survivant'}</h2>
-        <p className="sheet__lead">{roundResultText(result, view.seat, names)}</p>
+        <h2>{frenchSpaces(result.reason === 'midi' ? 'Midi !' : 'Dernier survivant')}</h2>
+        <p className="sheet__lead">{frenchSpaces(roundResultText(result, view.seat, names))}</p>
         <Hands view={view} />
         <Contracts view={view} />
         <Scores view={view} gains={gains} highlight={result.winners} />
-        <p className="hint">Objectif : {nuggets(view.table.targetNuggets)}.</p>
+        <p className="hint">Objectif&nbsp;: {nuggets(view.table.targetNuggets)}.</p>
         <div className="choices">
           <button type="button" className="button" onClick={onJournal}>
             Journal
@@ -121,11 +121,11 @@ export function GameOver({ view, gains, onReplay, onHome }: RoundEndProps & { on
   return (
     <div className="overlay sheet-backdrop">
       <section className="sheet" role="dialog" aria-label="Fin de la partie">
-        <h2>{title}</h2>
-        {view.lastRound !== null && <p className="sheet__lead">{roundResultText(view.lastRound, view.seat, names)}</p>}
+        <h2>{frenchSpaces(title)}</h2>
+        {view.lastRound !== null && <p className="sheet__lead">{frenchSpaces(roundResultText(view.lastRound, view.seat, names))}</p>}
         <Hands view={view} />
         <Scores view={view} gains={gains} highlight={winner === null ? [] : [winner]} />
-        <p className="hint">Objectif : {nuggets(view.table.targetNuggets)}.</p>
+        <p className="hint">Objectif&nbsp;: {nuggets(view.table.targetNuggets)}.</p>
         <div className="choices">
           <button type="button" className="button" onClick={onHome}>
             Accueil

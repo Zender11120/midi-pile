@@ -7,6 +7,7 @@ import { randomAction } from '../../engine/testing.ts';
 import type { Action, DuelMode, PlayerView } from '../../engine/types.ts';
 import { createSoloGame, newSoloSave, type SoloGame, type Timer } from '../../solo/soloGame.ts';
 import { cardLabel } from '../text/cards.ts';
+import { pageSpacingFaults } from '../text/testing.ts';
 import { GameTable } from './GameTable.tsx';
 
 afterEach(cleanup);
@@ -126,6 +127,7 @@ async function perform(action: Action, view: PlayerView): Promise<void> {
       const winners = within(summary).getAllByRole('row').filter((row) => row.classList.contains('is-winner'));
       expect(winners.length).toBeGreaterThan(0);
       for (const row of winners) expect(row.querySelector('.scores__gain')?.textContent).toMatch(/^\+[1-9]/);
+      expect(pageSpacingFaults()).toEqual([]);
       await tap(screen.getByRole('button', { name: 'Manche suivante' }));
     }
   }
@@ -149,6 +151,8 @@ async function playThroughUi(bots: number, duelMode: DuelMode, seed: string): Pr
     const before = game.save().batch;
     await perform(action, view);
     expect(screen.queryByRole('alert')).toBeNull();
+    // Typographie : aucune espace sécable avant « : ; ! ? », ni dans les guillemets.
+    expect(pageSpacingFaults(), JSON.stringify(action)).toEqual([]);
     if (action.type === 'react' && game.getSnapshot().view.step.kind !== 'duel') {
       // Le duel est réglé : l'écran de résultat s'affiche, on le ferme comme le joueur.
       const outcome = screen.getByRole('dialog', { name: 'Résultat du duel' });
@@ -160,6 +164,7 @@ async function playThroughUi(bots: number, duelMode: DuelMode, seed: string): Pr
     actions++;
   }
   await clearTable();
+  expect(pageSpacingFaults()).toEqual([]);
   return { game, actions };
 }
 
@@ -225,10 +230,13 @@ describe('table de jeu : affichage', () => {
     const journal = screen.getByRole('dialog', { name: 'Journal' });
     expect(within(journal).getByText(/^Manche 1 :/)).toBeDefined();
     expect(within(journal).getByText(/^Tu reçois /)).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
     await tap(within(journal).getByRole('button', { name: 'Fermer' }));
     await tap(screen.getByRole('button', { name: 'Menu' }));
+    expect(pageSpacingFaults()).toEqual([]);
     await tap(screen.getByRole('button', { name: 'Règles' }));
     expect(within(screen.getByRole('dialog', { name: 'Règles' })).getByRole('heading', { name: 'Les cartes' })).toBeDefined();
+    expect(pageSpacingFaults()).toEqual([]);
     await tap(within(screen.getByRole('dialog', { name: 'Règles' })).getByRole('button', { name: 'Fermer' }));
     await tap(screen.getByRole('button', { name: 'Menu' }));
     await tap(screen.getByRole('button', { name: /^Accueil/ }));

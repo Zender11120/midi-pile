@@ -91,7 +91,10 @@ public/                 icône dessinée maison (icon.svg) et ses PNG générés
   coup est posé en grand sur la rue (`story.ts`, logique pure → `TableStory.tsx`, Web Animations),
   puis rangé dans la défausse du joueur ; durées dans `config/ui.ts` (`TABLE_STORY`).
 - Textes : tutoiement ; aucun accord de genre sur les joueurs (« hors jeu », « intouchable »,
-  « ivre ») ; noms de bots sans article masculin (« de Le Kid » serait fautif).
+  « ivre ») ; noms de bots sans article masculin (« de Le Kid » serait fautif). Typographie : espace
+  insécable avant « : ; ! ? » et dans les guillemets, par `frenchSpaces()` (`ui/text/format.ts`)
+  sur les textes calculés, `&nbsp;` dans le texte JSX ; les tests d'interface relisent la page
+  (`pageSpacingFaults`, `ui/text/testing.ts`).
 - Sauvegarde locale : clés `midi-pile:*` (`src/solo/storage.ts`), JSON versionné, ignoré s'il est
   abîmé. Tests d'interface : `happy-dom` + Testing Library, parties complètes jouées à l'écran ;
   `ui/table/testClient.ts` fournit des clients figés ou pilotés. happy-dom n'anime rien (pas de Web

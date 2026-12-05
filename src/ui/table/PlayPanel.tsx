@@ -8,7 +8,7 @@ import { trackerLookCount } from '../../engine/targeting.ts';
 import type { Action, PlayerView, Seat } from '../../engine/types.ts';
 import { CardFace } from '../components/CardView.tsx';
 import { cardEffect, cardLabel } from '../text/cards.ts';
-import { cellNumber } from '../text/format.ts';
+import { cellNumber, frenchSpaces } from '../text/format.ts';
 import { confirmText } from '../text/prompts.ts';
 import { EMPTY_DRAFT, type Draft, type Interaction } from './interaction.ts';
 import { DiscardChips, drunkRange, seatLabel } from './Seats.tsx';
@@ -218,15 +218,15 @@ export function PlayPanel(props: PlayPanelProps) {
       <div className="me__play">
         {view.hand.length > 0 && <Hand {...props} />}
         <div className="me__text">
-          {prompt !== null && <p className={`prompt${danger ? ' prompt--danger' : ''}`}>{prompt}</p>}
+          {prompt !== null && <p className={`prompt${danger ? ' prompt--danger' : ''}`}>{frenchSpaces(prompt)}</p>}
           {/* Pour nommer une carte, la grille prend la place : l'effet a été lu juste avant. */}
           {shown !== null && view.hand.includes(shown) && interaction.kind !== 'guess' && (
-            <Effect key={shown} text={cardEffect(shown, view.table)} compact={interaction.kind === 'cells'} />
+            <Effect key={shown} text={frenchSpaces(cardEffect(shown, view.table))} compact={interaction.kind === 'cells'} />
           )}
           {interaction.kind === 'wait' && view.hand.length > 0 && info === null && (
             <p className="hint">Touche une carte pour lire son effet, un joueur pour voir ses cartes jouées.</p>
           )}
-          {out && <p className="prompt">Tu es hors jeu pour cette manche : les autres la finissent sans toi.</p>}
+          {out && <p className="prompt">Tu es hors jeu pour cette manche&nbsp;: les autres la finissent sans toi.</p>}
           {canGoBack && (
             <button type="button" className="link-button" onClick={() => onDraft(EMPTY_DRAFT)}>
               ↩ Changer de carte
@@ -244,7 +244,7 @@ export function PlayPanel(props: PlayPanelProps) {
       )}
       {error !== null && (
         <p className="error" role="alert">
-          {error}
+          {frenchSpaces(error)}
         </p>
       )}
     </section>

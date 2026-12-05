@@ -8,7 +8,7 @@ import { RULES } from '../config/players.ts';
 import type { Card } from '../engine/cards.ts';
 import type { DuelMode, EventBody, Reaction, Seat } from '../engine/types.ts';
 import { theCardValued } from '../ui/text/cards.ts';
-import { ms } from '../ui/text/format.ts';
+import { frenchSpaces, ms } from '../ui/text/format.ts';
 
 export function randomSignalDelay(): number {
   const { signalDelayMinMs: min, signalDelayMaxMs: max } = RULES.duel;
@@ -80,9 +80,9 @@ export function QuickDraw({ opponent, guess, onReact, signalDelay = randomSignal
     return (
       <div className="overlay quickdraw" role="dialog" aria-label="Le Dégainé">
         <div className="quickdraw__intro">
-          <h2>Dégainé contre {opponent} !</h2>
-          {guess !== null && <p>Ton annonce : {theCardValued(guess)}.</p>}
-          <p>Touche « Prêt », puis tape l’écran dès que « PAN ! » s’affiche. Trop tôt, et tu perds le duel.</p>
+          <h2>Dégainé contre {opponent}&nbsp;!</h2>
+          {guess !== null && <p>Ton annonce&nbsp;: {theCardValued(guess)}.</p>}
+          <p>Touche «&nbsp;Prêt&nbsp;», puis tape l’écran dès que «&nbsp;PAN&nbsp;!&nbsp;» s’affiche. Trop tôt, et tu perds le duel.</p>
           <button type="button" className="button button--primary button--big" onClick={arm}>
             Prêt
           </button>
@@ -96,7 +96,7 @@ export function QuickDraw({ opponent, guess, onReact, signalDelay = randomSignal
         {phase === 'armed' ? (
           <>
             <span className="quickdraw__wait">Attends le signal…</span>
-            <span className="quickdraw__fire">PAN !</span>
+            <span className="quickdraw__fire">PAN&nbsp;!</span>
           </>
         ) : (
           <span className="quickdraw__done">Coup parti !</span>
@@ -172,7 +172,7 @@ export function DuelOutcome({ me, names, report, duelMode, onClose }: DuelOutcom
         <p className="quickdraw__emoji" aria-hidden="true">
           {{ won: '🏆', lost: '💀', draw: '🤝' }[verdict]}
         </p>
-        <h2>{title}</h2>
+        <h2>{frenchSpaces(title)}</h2>
         {report.times !== null && (
           <ul className="quickdraw__times" aria-label="Temps du duel">
             {[me, opponent].map((seat) => (
@@ -182,9 +182,9 @@ export function DuelOutcome({ me, names, report, duelMode, onClose }: DuelOutcom
             ))}
           </ul>
         )}
-        {note !== null && <p className="quickdraw__note">{note}</p>}
+        {note !== null && <p className="quickdraw__note">{frenchSpaces(note)}</p>}
         {report.details.map((detail, i) => (
-          <p key={i}>{detail}</p>
+          <p key={i}>{frenchSpaces(detail)}</p>
         ))}
         <button type="button" className="button button--primary button--big">
           Continuer

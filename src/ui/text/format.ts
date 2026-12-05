@@ -30,3 +30,11 @@ export function cellsText(cells: readonly number[]): string {
 export function ms(value: number): string {
   return `${Math.round(value)} ms`;
 }
+
+/**
+ * Espaces insécables du français : avant « ! ? ; : » et à l'intérieur des guillemets, pour qu'aucun
+ * signe ne se retrouve seul en début de ligne (« bonne / ! »). À appliquer aux textes affichés.
+ */
+export function frenchSpaces(text: string): string {
+  return text.replace(/ ([!?;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+}

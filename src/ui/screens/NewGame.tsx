@@ -46,7 +46,7 @@ export function NewGameScreen({
           })}
         </div>
         <p className="hint">
-          Partie à {bots + 1} joueurs : {table.hideouts} planques, objectif {nuggets(table.targetNuggets)}, perdant du Dégainé{' '}
+          Partie à {bots + 1} joueurs&nbsp;: {table.hideouts} planques, objectif {nuggets(table.targetNuggets)}, perdant du Dégainé{' '}
           {table.duelLoser === 'eliminated' ? 'éliminé' : 'blessé'}.
         </p>
       </section>
@@ -65,7 +65,7 @@ export function NewGameScreen({
             <input type="radio" name="duel" checked={duelMode === 'median'} onChange={() => setDuelMode('median')} />
             <span>
               <strong>Chacun contre sa médiane</strong>
-              <span className="hint">Chaque temps est comparé à tes temps habituels : utile si ton écran tactile est lent.</span>
+              <span className="hint">Chaque temps est comparé à tes temps habituels&nbsp;: utile si ton écran tactile est lent.</span>
             </span>
           </label>
         </div>

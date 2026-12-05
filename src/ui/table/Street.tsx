@@ -1,6 +1,6 @@
 import type { TableSetup } from '../../config/players.ts';
 import { range } from '../../engine/util.ts';
-import { cellNumber } from '../text/format.ts';
+import { cellNumber, frenchSpaces } from '../text/format.ts';
 import type { CellPurpose } from './interaction.ts';
 
 /** Marque posée sur une planque choisie, selon l'usage. */
@@ -68,7 +68,7 @@ export function Street({ table, hideout, myDynamite, picking, onPick, flash, cap
     <div className={`street${picking === null ? '' : ' is-picking'}`} aria-label="La rue">
       {picking !== null && caption !== undefined && (
         <p className="street__caption" aria-live="polite">
-          {caption}
+          {frenchSpaces(caption)}
         </p>
       )}
       {rows.map((r) => (

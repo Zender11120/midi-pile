@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { TABLE_STORY } from '../../config/ui.ts';
 import type { Seat } from '../../engine/types.ts';
 import { CardFace } from '../components/CardView.tsx';
+import { frenchSpaces } from '../text/format.ts';
 import { storyMark, type Story } from './story.ts';
 
 /**
@@ -144,7 +145,7 @@ export function TableStory({ story, hold, dock, seatElement, onDone }: TableStor
       <ol className="story__lines">
         {story.lines.map((line) => (
           <li key={line.id} className={`line line--${line.tone}`}>
-            {line.text}
+            {frenchSpaces(line.text)}
           </li>
         ))}
       </ol>
